@@ -14,6 +14,5 @@ export const ehParceiro = (p: Profile) => p.perfil === 'profissional' && p.setor
 export const podeBancoHoras = (p: Profile) =>
   p.perfil === 'admin' || p.perfil === 'gestor' || (p.perfil === 'profissional' && p.setor === 'administrativo');
 
-/** Quem edita o cadastro de clientes: administrador, Administrativo, Comercial e Financeiro. Os demais consultam. */
-export const pessoaPodeEditarClientes = (p: Profile) =>
-  p.perfil === 'admin' || (p.perfil === 'profissional' && ['administrativo', 'comercial', 'financeiro'].includes(p.setor));
+/** Quem edita o cadastro de clientes: administrador e toda a equipe (Projetos, Administrativo, Comercial e Financeiro). O gestor só consulta. */
+export const pessoaPodeEditarClientes = (p: Profile) => p.perfil === 'admin' || p.perfil === 'profissional';

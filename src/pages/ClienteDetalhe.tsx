@@ -185,7 +185,7 @@ export default function ClienteDetalhe() {
       <section className="card completude">
         <div className="viz-pct"><Medidor valor={comp.pct} max={100} aviso={2} perigo={2} rotulo="Cadastro completo" /><em><b>{comp.pct}%</b> completo</em></div>
         {comp.faltando.length > 0 ? <p className="mudo pequeno">Falta preencher: {comp.faltando.join(', ')}.</p> : <p className="mudo pequeno">✓ Todos os dados do levantamento estão preenchidos.</p>}
-        {!pode && <p className="aviso">Você pode consultar este cadastro. Quem edita é o administrador, o Administrativo, o Comercial e o Financeiro.</p>}
+        {!pode && <p className="aviso">Você pode consultar este cadastro. O perfil Gestor é só de consulta: quem edita é o administrador e a equipe.</p>}
       </section>
 
       {novo && (
