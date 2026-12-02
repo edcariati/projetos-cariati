@@ -74,7 +74,7 @@ const db: Record<string, Row[]> = {
     { id: 'cliente', email: 'ana.oliveira@email.com', nome: 'Ana Oliveira', setor: 'projetos', perfil: 'cliente', especialidades: [], cliente_id: null, ativo: true, carga_semanal_horas: 0 },
   ],
   servico_categorias: [], servico_itens: [], perfis_cliente: [], parceiros: [], clientes: [], etapa_modelos: [], projetos: [], projeto_etapas: [], historico: [], projeto_equipe: [],
-  protocolos: [], protocolo_andamentos: [], documento_modelos: [], projeto_documentos: [], tempos: [], banco_horas_ajustes: [], projeto_tarefas: [], projeto_tarefa_itens: [], projeto_entregaveis: [], tarefas_avulsas: [],
+  protocolos: [], protocolo_andamentos: [], documento_modelos: [], projeto_documentos: [], tempos: [], banco_horas_ajustes: [], projeto_tarefas: [], projeto_tarefa_itens: [], projeto_entregaveis: [], tarefas_avulsas: [], mensagens_agenda: [],
 };
 
 const COLS_ETAPA = ['codigo', 'ordem', 'fase', 'titulo', 'rotulo', 'setores', 'cliente_participa', 'entrada', 'saida', 'regra', 'opcional', 'aceite_formal', 'escopo'];
@@ -233,6 +233,7 @@ DEFAULTS.servico_categorias = () => ({ etapas: [], execucao: 'escritorio', ordem
 DEFAULTS.servico_itens = () => ({ ordem: 99, ativo: true });
 DEFAULTS.perfis_cliente = () => ({ faixa: '', estudo: 'padrao', entregas: [], area_min: null, area_max: null, sugerir: true, ordem: 99, ativo: true });
 DEFAULTS.parceiros = () => ({ tipo: 'outro', tipo_pessoa: 'juridica', documento: null, contato: null, telefone: null, whatsapp: null, email: null, cidade: null, uf: null, observacoes: null, ativo: true });
+DEFAULTS.mensagens_agenda = () => ({ titulo: 'Atualização ao cliente', dias_semana: [], intervalo_dias: null, data_unica: null, ativa: true, created_at: new Date().toISOString() });
 DEFAULTS.tarefas_avulsas = () => ({ data_prevista: null, projeto_id: null, repetir_semanal: false, feito: false, feito_em: null, criada_por: eu, created_at: new Date().toISOString() });
 const SO_ADMIN = new Set(['projeto_equipe', 'etapa_modelos', 'documento_modelos', 'servico_categorias', 'servico_itens', 'perfis_cliente']);
 

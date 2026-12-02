@@ -24,6 +24,7 @@ import { Medidor } from '../components/graficos';
 import Checklist from '../components/Checklist';
 import { Carregando, Vazio } from '../ui/Holo';
 import TarefasAvulsas from '../components/TarefasAvulsas';
+import MensagensCliente from '../components/MensagensCliente';
 import { percentualProjeto, type ItensPorEtapa } from '../lib/progresso';
 
 const COM_RODADAS = new Set(['07', '11', '17']);   // a rodada é registrada no estudo; as horas da revisão ficam nele
@@ -365,6 +366,7 @@ export default function ProjetoDetalhe() {
       </section>
 
       {!consulta && <TarefasAvulsas projetoId={projeto.id} titulo="Tarefas avulsas deste projeto" pessoas={pessoas} />}
+      {eu.perfil !== 'cliente' && <MensagensCliente projetoId={projeto.id} />}
 
       <div className="acoes" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
         <h2>Etapas</h2>
