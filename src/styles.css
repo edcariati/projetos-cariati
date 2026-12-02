@@ -321,3 +321,12 @@ button.perigo:disabled{opacity:.4;cursor:not-allowed}
   .acoes-linha{padding-top:6px!important}
 }
 @media(max-width:720px){.tab-cad td.acoes-linha{display:flex;flex-wrap:wrap;gap:6px}.tab-cad td.acoes-linha>*{margin:0}}
+
+/* revisões 02 a 04 */
+.ck-tempo { margin-left: 8px; font-size: 0.75rem; color: var(--ink3); white-space: nowrap; }
+.avulsa-linha, .item-solto { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.avulsa-form { margin: 8px 0; }
+.tarefas-avulsas .lista li { padding: 6px 0; }
+.lista-itens .item-solto { padding: 8px 0; border-bottom: 1px solid var(--line, rgba(128,128,160,.2)); }
+.tab-projetos .linha-sub td { background: rgba(128, 128, 160, 0.06); }
+.nome-edicao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

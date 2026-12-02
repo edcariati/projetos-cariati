@@ -17,6 +17,7 @@ const REGRAS: [RegExp, CampoInfo][] = [
   [/^estado civil/i, { campo: 'estado_civil', rotulo: 'Estado civil', tipo: 'texto' }],
   [/^nacionalidade/i, { campo: 'nacionalidade', rotulo: 'Nacionalidade', tipo: 'texto' }],
   [/^profiss[aã]o/i, { campo: 'profissao', rotulo: 'Profissão', tipo: 'texto' }],
+  [/^matr[ií]cula/i, { campo: 'obra_matricula', rotulo: 'Número da matrícula', tipo: 'texto' }],
   [/inscri[cç][aã]o municipal/i, { campo: 'obra_inscricao_municipal', rotulo: 'Inscrição municipal', tipo: 'texto' }],
   [/^obra financiada/i, { campo: 'obra_financiada', rotulo: 'Obra financiada', tipo: 'sim_nao' }],
   [/^caso empresa: cnpj/i, { campo: 'empresa_cnpj', rotulo: 'CNPJ da empresa', tipo: 'texto' }],

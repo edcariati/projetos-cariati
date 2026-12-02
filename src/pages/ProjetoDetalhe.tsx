@@ -23,6 +23,7 @@ import { confirmar, escolher, pedirTexto } from '../components/Dialogo';
 import { Medidor } from '../components/graficos';
 import Checklist from '../components/Checklist';
 import { Carregando, Vazio } from '../ui/Holo';
+import TarefasAvulsas from '../components/TarefasAvulsas';
 import { percentualProjeto, type ItensPorEtapa } from '../lib/progresso';
 
 const COM_RODADAS = new Set(['07', '11', '17']);   // a rodada é registrada no estudo; as horas da revisão ficam nele
@@ -152,9 +153,6 @@ export default function ProjetoDetalhe() {
                   {(aberta === m.codigo || ativa) && e.status !== 'nao_aplicavel' && (
                     <div className="detalhe">
                       <dl>
-                        {m.entrada && <><dt>Entra</dt><dd>{m.entrada}</dd></>}
-                        {m.saida && <><dt>Sai</dt><dd>{m.saida}</dd></>}
-                        {m.regra && <><dt>Regra</dt><dd>{m.regra}</dd></>}
                         {e.iniciada_em && <><dt>Início</dt><dd>{fmtData(e.iniciada_em)}</dd></>}
                         {e.concluida_em && <><dt>Conclusão</dt><dd>{fmtData(e.concluida_em)}</dd></>}
                       </dl>
@@ -174,13 +172,16 @@ export default function ProjetoDetalhe() {
                       <Checklist etapa={m.codigo} tarefas={tarefas} itens={itens} nomes={nomes} editavel={podeAgir(m) && !pausado} onChange={carregar} aoMarcarItem={marcarItem} aoAtribuir={atribuirTarefa} aberto={ativa} pessoas={pessoas} meuId={eu.id} podeAtribuir={admin || projeto.responsavel_id === eu.id} podeEditarLista={podeAgir(m) && !pausado} projetoId={projeto.id} cliente={clienteFull} aoSalvarCampo={salvarCampoCliente} />
                       {m.codigo === '19' && <ComplementaresParceiros projeto={projeto} onChange={carregar} />}
                       <RegistrosTempo projetoId={projeto.id} etapaCodigo={m.codigo} meuId={eu.id} admin={admin} nomes={nomes} aberto={ativa} />
-                      <Documentos projetoId={projeto.id} etapaCodigo={m.codigo} clienteCodigo={projeto.clientes?.codigo ?? null} />
+                      <Documentos projetoId={projeto.id} etapaCodigo={m.codigo} clienteCodigo={projeto.clientes?.codigo ?? null} podeExcluir={!consulta} />
                       <div className="acoes">
                         {ativa && !pausado && podeAgir(m) && <button className="primario" onClick={async () => {
                           if (m.codigo === '03' && projeto.tipo_projeto !== 'regularizacao') {
                             const tIds = tarefas.filter((t) => t.etapa_codigo === '03').map((t) => t.id);
                             if (itens.some((i) => tIds.includes(i.tarefa_id) && /preenchido pelo cliente/i.test(i.texto ?? '') && !i.feito)) { setErro('Sem o briefing preenchido pelo cliente a etapa não conclui, e a reunião de briefing não pode ser agendada.'); return; }
                           }
+                          // a sequência do fluxo é respeitada: não conclui uma etapa antes das anteriores (ex.: a reunião antes do agendamento)
+                          const anterior = modelos.find((x) => { const ex = etapaDe(x.codigo); return !!ex && ex.status !== 'nao_aplicavel' && ex.status !== 'concluida' && !x.opcional && x.ordem < m.ordem && (m.fase === 6 ? x.fase === 6 : x.fase <= 4); });
+                          if (anterior) { setErro(`Conclua antes a etapa ${anterior.codigo} · ${anterior.titulo}: o fluxo segue a ordem (primeiro o agendamento, depois a apresentação).`); return; }
                           const p = pendentes(m.codigo);
                           if (p > 0 && !(await confirmar(`Ainda há ${p} item(ns) pendente(s) no checklist desta etapa. Concluir mesmo assim?`))) return;
                           run(() => concluirEtapa(projeto.id, e, modelos, etapas));
@@ -204,9 +205,10 @@ export default function ProjetoDetalhe() {
             <form className="nome-edicao" onSubmit={(ev) => { ev.preventDefault(); const n = nomeNovo.trim(); if (!n) return; run(async () => { const { error } = await supabase.from('projetos').update({ nome: n }).eq('id', projeto.id); if (error) throw error; await supabase.from('historico').insert({ projeto_id: projeto.id, tipo: 'nota', texto: `Nome do projeto alterado de “${projeto.nome}” para “${n}”` }); setEditandoNome(false); }); }}>
               <input aria-label="Nome do projeto" autoFocus value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} />
               <button className="primario">Salvar</button><button type="button" onClick={() => setEditandoNome(false)}>Cancelar</button>
+              {projeto.cliente_id && <Link className="btn" to={`/clientes/${projeto.cliente_id}`} title="Abre o cadastro completo do cliente para ajustar ou acrescentar informações">Editar todas as informações do cliente →</Link>}
             </form>
           ) : (
-            <div className="titulo-projeto"><h1>{projeto.nome}</h1>{podeEditarProjeto && <button className="icone-btn" title="Editar o nome do projeto" aria-label="Editar o nome do projeto" onClick={() => { setNomeNovo(projeto.nome); setEditandoNome(true); }}>✎</button>}</div>
+            <div className="titulo-projeto"><h1>{projeto.nome}</h1>{podeEditarProjeto && <button className="icone-btn" title="Editar o nome do projeto e as informações do cliente" aria-label="Editar o nome do projeto e as informações do cliente" onClick={() => { setNomeNovo(projeto.nome); setEditandoNome(true); }}>✎</button>}</div>
           )}
           <div className="mudo">{projeto.clientes?.nome}{projeto.clientes?.codigo ? ` · ${projeto.clientes.codigo}` : ''}</div>
         </div>
@@ -218,7 +220,7 @@ export default function ProjetoDetalhe() {
         <div className="etiquetas">
           {projeto.tipo_projeto !== 'regularizacao' && <span className="etiqueta" title="Tipo de estudo preliminar">{TIPO_ESTUDO[projeto.tipo_estudo]}</span>}
           {projeto.tem_legal && <span className="etiqueta">Legal{projeto.tipo_aprovacao ? ` · ${projeto.tipo_aprovacao}` : ''}</span>}
-          {projeto.tem_interiores && <span className="etiqueta">Interiores</span>}
+          {projeto.tem_interiores && <span className="etiqueta">Interiores{projeto.interiores_tipos?.length ? ` · ${projeto.interiores_tipos.join(', ')}` : ''}</span>}
           {projeto.tem_complementares && <span className="etiqueta">Complementares{projeto.complementares_tipos?.length ? ` · ${projeto.complementares_tipos.join(', ')}` : ''}</span>}
           {projeto.tem_condominio && <span className="etiqueta">Condomínio</span>}
           {projeto.tem_evf && <span className="etiqueta">EVF</span>}
@@ -362,7 +364,19 @@ export default function ProjetoDetalhe() {
         )}
       </section>
 
-      <h2>Etapas</h2>
+      {!consulta && <TarefasAvulsas projetoId={projeto.id} titulo="Tarefas avulsas deste projeto" pessoas={pessoas} />}
+
+      <div className="acoes" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <h2>Etapas</h2>
+        {!consulta && !pausado && <button type="button" onClick={async () => {
+          const opcoes = (['07', '11'] as const).filter((c) => { const e = etapaDe(c); return e && e.status !== 'nao_aplicavel'; })
+            .map((c) => [c, `Alteração do ${c === '07' ? 'estudo de planta baixa' : modelos.find((x) => x.codigo === '11')?.titulo.toLowerCase() ?? 'estudo de fachada'} + nova apresentação (agendamento e reunião de novo)`] as [string, string]);
+          if (!opcoes.length) { setErro('Este projeto não tem etapa de estudo para alterar.'); return; }
+          const cod = await escolher('O cliente pediu alteração. Qual etapa volta?', opcoes);
+          const e = cod ? etapaDe(cod) : null;
+          if (cod && e) run(() => registrarRodada(projeto.id, e, 'apresentar', etapas));
+        }}>+ Adicionar etapa (cliente pediu alteração)</button>}
+      </div>
       {[1, 2, 3, 4, 6].map((fase) => (fase === 6 && !projeto.tem_habitese ? (
         <section className="card" key={fase}>
           <h3>6. {FASES[6]}</h3>

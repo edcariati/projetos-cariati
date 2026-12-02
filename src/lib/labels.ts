@@ -37,6 +37,9 @@ export const opcoesStatus = (tipo: ProtocoloTipo) =>
 
 /** Tipos de aprovação do projeto legal (se é comercial ou residencial já vem do tipo do projeto; o Habite-se é um serviço à parte). */
 export const TIPOS_APROVACAO = ['Averbação', 'Ampliação', 'Unificação', 'Desmembramento', 'Regularização', 'Viabilidade'];
+/** Tipos de Interiores contratados. */
+export const TIPOS_INTERIORES = ['Estudo e detalhamento', 'Esquemático com IA', 'Esquemático com render profissional'];
+
 /** Projetos complementares que o escritório fornece (mais um campo livre para outros). */
 export const TIPOS_COMPLEMENTARES = ['Hidráulico', 'Elétrico', 'Estrutural', 'Pontos elétricos', 'Pontos hidráulicos'];
 

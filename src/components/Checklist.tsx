@@ -4,7 +4,16 @@ import type { Profile, ProjetoItem, ProjetoTarefa, Tempo } from '../lib/types';
 import { SETOR, fmtData, fmtDur, fmtRelogio } from '../lib/labels';
 import type { Cliente } from '../lib/types';
 import { campoDoItem, valorCampo, valorParaBanco } from '../lib/camposInfo';
-import { aoMudar, iniciarCronometro, pararCronometro, segundosEntre } from '../lib/tempo';
+import { aoMudar, cronometroAtivo, iniciarCronometro, pararCronometro, segundosEntre } from '../lib/tempo';
+
+const SEM_RECURSO = 'Este recurso ainda não está liberado no banco de dados do app. Avise o administrador.';
+/** Tipos de item de aceite: o envio pede data e versão; a oficialização (cliente assinou) pede a data do aceite. */
+const tipoAceite = (t: string | null | undefined): 'envio' | 'oficializado' | 'outro' | null => {
+  const x = t ?? '';
+  if (/aprovad[ao]\b|dado aceite|aceite dado|aceite assinado/i.test(x)) return 'oficializado';
+  if (/enviar\b.*\bpara (o )?aceite/i.test(x) && !/\bata\b/i.test(x)) return 'envio';
+  return /aceite/i.test(x) ? 'outro' : null;
+};
 
 /** Tarefas e checklist de uma etapa (protocolo do escritório). A data e quem marcou ficam registrados sozinhos. */
 export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onChange, titulo = 'Checklist da etapa', aberto, pessoas, meuId, podeAtribuir, aoMarcarItem, aoAtribuir, podeEditarLista, projetoId, cliente, aoSalvarCampo }: {
@@ -28,17 +37,30 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
   useEffect(() => { if (aberto) setAberta(true); }, [aberto]);
   const [novoTexto, setNovoTexto] = useState<Record<string, string>>({});
   const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');
   const minhas = tarefas.filter((t) => t.etapa_codigo === etapa).sort((a, b) => a.ordem - b.ordem);
   if (!minhas.length) return null;
   const doEtapa = itens.filter((i) => minhas.some((t) => t.id === i.tarefa_id));
   const feitos = doEtapa.filter((i) => i.feito).length;
+  // tempo de cada item calculado pelas marcações (do item anterior até este), sem ninguém lançar; pausas longas ficam de fora
+  const ordemFeitos = doEtapa.filter((i) => i.feito && i.feito_em).sort((a, b) => new Date(a.feito_em!).getTime() - new Date(b.feito_em!).getTime());
+  const tempoDe = new Map<string, number>();
+  ordemFeitos.forEach((i, k) => { if (!k) return; const d = (new Date(i.feito_em!).getTime() - new Date(ordemFeitos[k - 1].feito_em!).getTime()) / 1000; if (d >= 60 && d <= 8 * 3600) tempoDe.set(i.id, d); });
 
   async function alternar(i: ProjetoItem) {
     if (!aoMarcarItem) { await supabase.from('projeto_tarefa_itens').update({ feito: !i.feito }).eq('id', i.id); return onChange(); }
     const antes = { feito: i.feito, feito_por: i.feito_por, feito_em: i.feito_em };
     aoMarcarItem(i.id, !i.feito ? { feito: true, feito_por: meuId ?? i.feito_por, feito_em: new Date().toISOString() } : { feito: false, feito_por: null, feito_em: null });
     const { error } = await supabase.from('projeto_tarefa_itens').update({ feito: !i.feito }).eq('id', i.id);
-    if (error) { aoMarcarItem(i.id, antes); onChange(); }
+    if (error) { aoMarcarItem(i.id, antes); onChange(); return; }
+    if (!i.feito) {
+      // automação: a data do aceite entra sozinha e o cronômetro liga se não houver nenhum rodando
+      const ta = tipoAceite(i.texto);
+      if (ta && !i.nota) await anotar(i, new Date().toLocaleDateString('pt-BR'));
+      if (aberto && projetoId && !etapa.startsWith('P') && editavel) {
+        try { if (!(await cronometroAtivo())) { await iniciarCronometro(projetoId, etapa, i.tarefa_id); setAviso('Cronômetro ligado sozinho ao marcar o item. Ele para quando você ficar parado ou tocar em ■.'); } } catch { /* sem cronômetro: segue sem */ }
+      }
+    }
   }
 
   async function incluir(t: ProjetoTarefa, ordemMax: number) {
@@ -46,19 +68,19 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
     if (!texto || !projetoId) return;
     setErro('');
     const { error } = await supabase.from('projeto_tarefa_itens').insert({ tarefa_id: t.id, projeto_id: projetoId, ordem: ordemMax + 1, texto });
-    if (error) return setErro(/policy|permission|denied/i.test(error.message) ? 'Seu banco ainda não permite incluir itens: rode o atualizar_0020.sql no Supabase.' : error.message);
+    if (error) return setErro(/policy|permission|denied/i.test(error.message) ? SEM_RECURSO : error.message);
     setNovoTexto({ ...novoTexto, [t.id]: '' }); onChange();
   }
   async function excluir(i: ProjetoItem) {
     setErro('');
     const { error, data } = await supabase.from('projeto_tarefa_itens').delete().eq('id', i.id).select('id');
-    if (error || !data?.length) return setErro(error?.message ?? 'Seu banco ainda não permite excluir itens: rode o atualizar_0020.sql no Supabase.');
+    if (error || !data?.length) return setErro(error?.message ?? SEM_RECURSO);
     onChange();
   }
   async function anotar(i: ProjetoItem, nota: string) {
     setErro('');
     const { error } = await supabase.from('projeto_tarefa_itens').update({ nota: nota.trim() || null }).eq('id', i.id);
-    if (error) return setErro('Para guardar data e versão do aceite, rode o atualizar_0020.sql no Supabase.');
+    if (error) return setErro(SEM_RECURSO);
     aoMarcarItem?.(i.id, { nota: nota.trim() || null });
   }
 
@@ -73,9 +95,17 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
     setErro('');
     const iso = valor ? new Date(valor).toISOString() : null;
     const { error } = await supabase.from('projeto_tarefa_itens').update({ agenda_em: iso }).eq('id', i.id);
-    if (error) return setErro('Para guardar a data e o horário da reunião, rode o atualizar_0023.sql no Supabase.');
+    if (error) return setErro(SEM_RECURSO);
     aoMarcarItem?.(i.id, { agenda_em: iso }); onChange();
     if (iso && !i.feito) await alternar(i);   // marcar a reunião conclui o item de agendamento
+  }
+  /** Fim previsto da reunião (a janela vai do início previsto até este horário). */
+  async function agendarFim(i: ProjetoItem, valor: string) {
+    setErro('');
+    const iso = valor ? new Date(valor).toISOString() : null;
+    const { error } = await supabase.from('projeto_tarefa_itens').update({ agenda_fim: iso }).eq('id', i.id);
+    if (error) return setErro(SEM_RECURSO);
+    aoMarcarItem?.(i.id, { agenda_fim: iso });
   }
   const paraCampoData = (iso: string | null | undefined) => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
   // a reunião aparece na etapa dela com a data marcada na etapa de agendamento (a mais próxima antes dela)
@@ -87,7 +117,7 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
     const pedeAgenda = /^(marcar|agendar)\b.*reuni/i.test(i.texto ?? '') || /^agendar\b/i.test(i.texto ?? '');
     return (
       <div className="ck-linha" key={i.id}>
-        <ItemLinha i={i} rotulo={rotulo} nomes={nomes} editavel={editavel} alternar={alternar} prio={prio} />
+        <ItemLinha i={i} rotulo={rotulo} nomes={nomes} editavel={editavel} alternar={alternar} prio={prio} tempo={tempoDe.get(i.id)} />
         {k && (
           <label className="ck-info pequeno">{k.rotulo}
             {k.tipo === 'sim_nao'
@@ -100,13 +130,18 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
             <input type="datetime-local" disabled={!editavel} defaultValue={paraCampoData(i.agenda_em)} onBlur={(e) => e.target.value !== paraCampoData(i.agenda_em) && agendar(i, e.target.value)} />
           </label>
         )}
-        {editando && editavel && i.texto !== null && <button className="link perigo" aria-label={`Excluir o item ${i.texto}`} onClick={() => excluir(i)}>✕ excluir</button>}
-        {/aceite/i.test(i.texto ?? '') && i.feito && editavel && (
-          <label className="ck-aceite pequeno">Data e versão do aceite
-            <input defaultValue={i.nota ?? ''} placeholder="ex.: 14/10/2026 · versão 2" onBlur={(e) => e.target.value !== (i.nota ?? '') && anotar(i, e.target.value)} />
+        {pedeAgenda && (
+          <label className="ck-info pequeno">Horário previsto para terminar
+            <input type="datetime-local" disabled={!editavel} defaultValue={paraCampoData(i.agenda_fim)} min={paraCampoData(i.agenda_em) || undefined} onBlur={(e) => e.target.value !== paraCampoData(i.agenda_fim) && agendarFim(i, e.target.value)} />
           </label>
         )}
-        {/aceite/i.test(i.texto ?? '') && i.feito && !editavel && i.nota && <span className="pequeno mudo"> Aceite: {i.nota}</span>}
+        {editando && editavel && i.texto !== null && <button className="link perigo" aria-label={`Excluir o item ${i.texto}`} onClick={() => excluir(i)}>✕ excluir</button>}
+        {tipoAceite(i.texto) && i.feito && editavel && (
+          <label className="ck-aceite pequeno">{tipoAceite(i.texto) === 'oficializado' ? 'Data do aceite oficializado' : 'Data e versão do aceite'}
+            <input key={i.nota ?? ''} defaultValue={i.nota ?? ''} placeholder={tipoAceite(i.texto) === 'oficializado' ? 'ex.: 14/10/2026' : 'ex.: 14/10/2026 · versão 2'} onBlur={(e) => e.target.value !== (i.nota ?? '') && anotar(i, e.target.value)} />
+          </label>
+        )}
+        {tipoAceite(i.texto) && i.feito && !editavel && i.nota && <span className="pequeno mudo"> Aceite: {i.nota}</span>}
       </div>
     );
   };
@@ -145,6 +180,7 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
       <div className="ck-topo"><button type="button" className="ck-fechar" onClick={() => setAberta(false)} aria-label="Fechar este checklist">✕ Fechar</button></div>
       {podeEditarLista && projetoId && <div className="ck-edicao"><button className="link" onClick={() => setEditando(!editando)}>{editando ? 'Concluir edição da lista' : 'Editar lista (incluir ou excluir itens)'}</button></div>}
       {erro && <p className="erro pequeno">{erro}</p>}
+      {aviso && <p className="aviso pequeno" role="status">{aviso}</p>}
       {minhas.map((t) => {
         const lista = itens.filter((i) => i.tarefa_id === t.id).sort((a, b) => a.ordem - b.ordem);
         const unico = lista.length === 1 && lista[0].texto === null;
@@ -172,14 +208,15 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
   );
 }
 
-function ItemLinha({ i, rotulo, nomes, editavel, alternar, prio }: {
-  i: ProjetoItem; rotulo: string; nomes: Map<string, string>; editavel: boolean; alternar: (i: ProjetoItem) => void; prio?: string;
+function ItemLinha({ i, rotulo, nomes, editavel, alternar, prio, tempo }: {
+  i: ProjetoItem; rotulo: string; nomes: Map<string, string>; editavel: boolean; alternar: (i: ProjetoItem) => void; prio?: string; tempo?: number;
 }) {
   return (
     <label className={`ck-item ${i.feito ? 'feito' : ''}`}>
       <input type="checkbox" checked={i.feito} disabled={!editavel} onChange={() => alternar(i)} />
       <span className="ck-texto">{rotulo}{prio && prio !== 'Baixa' && <span className={`ck-prio ${prio}`} style={{ marginLeft: 8 }}>{prio}</span>}</span>
       {i.feito && <span className="ck-quem">{i.feito_por ? nomes.get(i.feito_por) ?? '' : ''} {i.feito_em ? fmtData(i.feito_em) : ''}</span>}
+      {i.feito && tempo !== undefined && <span className="ck-tempo" title="Tempo desde o item anterior, calculado pelas marcações">≈ {fmtDur(tempo)}</span>}
     </label>
   );
 }

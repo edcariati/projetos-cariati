@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { confirmar } from './Dialogo';
 
 interface Modelo { id: string; nome: string; padrao_arquivo: string | null }
 interface Doc { id: string; modelo_id: string | null; nome: string; codigo_arquivo: string | null; arquivo_path: string; arquivo_nome: string; created_at: string; visivel_cliente: boolean }
@@ -9,8 +10,8 @@ const limpar = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace
 /** Tamanho máximo de um arquivo anexado (limite do armazenamento). */
 const MAX_MB = 50;
 
-export default function Documentos({ projetoId, etapaCodigo, clienteCodigo }: {
-  projetoId: string; etapaCodigo: string; clienteCodigo: string | null;
+export default function Documentos({ projetoId, etapaCodigo, clienteCodigo, podeExcluir = true }: {
+  projetoId: string; etapaCodigo: string; clienteCodigo: string | null; podeExcluir?: boolean;
 }) {
   const [modelos, setModelos] = useState<Modelo[]>([]);
   const [docs, setDocs] = useState<Doc[]>([]);
@@ -51,12 +52,22 @@ export default function Documentos({ projetoId, etapaCodigo, clienteCodigo }: {
     window.open(data.signedUrl, '_blank', 'noopener');
   }
 
+  async function excluir(d: Doc) {
+    if (!(await confirmar(`Excluir o arquivo “${d.arquivo_nome}”? Não dá para desfazer.`))) return;
+    setErro('');
+    const { data, error } = await supabase.from('projeto_documentos').delete().eq('id', d.id).select('id');
+    if (error || !data?.length) { setErro(error?.message ?? 'Você não tem permissão para excluir este arquivo (ou o banco ainda não libera a exclusão).'); return; }
+    await supabase.storage.from('documentos').remove([d.arquivo_path]);
+    await supabase.from('historico').insert({ projeto_id: projetoId, etapa_codigo: etapaCodigo, tipo: 'nota', texto: `Documento excluído: ${d.arquivo_nome}` });
+    await carregar();
+  }
   async function liberar(d: Doc, valor: boolean) {
     setErro('');
     const { error } = await supabase.from('projeto_documentos').update({ visivel_cliente: valor }).eq('id', d.id);
     if (error) setErro(error.message);
     await carregar();
   }
+  const Excluir = ({ d }: { d: Doc }) => (podeExcluir ? <button type="button" className="link perigo pequeno" aria-label={`Excluir o arquivo ${d.arquivo_nome}`} onClick={() => excluir(d)}>Excluir</button> : null);
   const Liberar = ({ d }: { d: Doc }) => (
     <label className="check pequeno liberar"><input type="checkbox" checked={d.visivel_cliente} onChange={(e) => liberar(d, e.target.checked)} />Liberado para o cliente <span className="mudo" title="Marcado: o cliente vê e baixa este arquivo na área dele. Desmarcado: o arquivo é só interno do escritório.">(o cliente vê na área dele)</span></label>
   );
@@ -73,7 +84,7 @@ export default function Documentos({ projetoId, etapaCodigo, clienteCodigo }: {
     <div className="anexos">
       <b className="pequeno mudo">Documentos</b>
       {erro && <p className="erro">{erro}</p>}
-      {modelos.map((m) => {
+      {modelos.filter((m) => m.padrao_arquivo).map((m) => {
         const feitos = docs.filter((d) => d.modelo_id === m.id);
         const codigo = m.padrao_arquivo?.replace('CAXXXXXX', clienteCodigo ?? 'CAXXXXXX');
         return (
@@ -81,14 +92,14 @@ export default function Documentos({ projetoId, etapaCodigo, clienteCodigo }: {
             <div className="grow">
               <div>{m.nome}</div>
               <div className="pequeno mudo">{codigo ? <code>{codigo}</code> : 'sem necessidade de salvamento'}</div>
-              {feitos.map((d) => <div key={d.id} className="pequeno"><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Liberar d={d} /></div>)}
+              {feitos.map((d) => <div key={d.id} className="pequeno"><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Excluir d={d} /><Liberar d={d} /></div>)}
             </div>
             {m.padrao_arquivo && <Envio modelo={m} rotulo={feitos.length ? '+ Nova versão' : 'Anexar'} />}
           </div>
         );
       })}
       {docs.filter((d) => !d.modelo_id).map((d) => (
-        <div className="anexo" key={d.id}><div><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Liberar d={d} /></div></div>
+        <div className="anexo" key={d.id}><div><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Excluir d={d} /><Liberar d={d} /></div></div>
       ))}
       <Envio modelo={null} rotulo="+ Outro arquivo" />
     </div>

@@ -22,7 +22,7 @@ import Tarefas from './pages/Tarefas';
 const Equipe = lazy(() => import('./pages/Equipe'));
 import Conta from './pages/Conta';
 import Privacidade from './pages/Privacidade';
-import { useSairPorInatividade } from './lib/inatividade';
+import { useCronometroOcioso, useSairPorInatividade } from './lib/inatividade';
 import Clientes from './pages/Clientes';
 import ClienteDetalhe from './pages/ClienteDetalhe';
 const Servicos = lazy(() => import('./pages/Servicos'));
@@ -36,6 +36,7 @@ export default function AppEquipe() {
   const { pathname } = useLocation();
   const eu = usePerfil();
   useSairPorInatividade(30);
+  useCronometroOcioso(15);
   const admin = eu.perfil === 'admin';
   const tudo = verTudo(eu);
   const consulta = eu.perfil === 'gestor';

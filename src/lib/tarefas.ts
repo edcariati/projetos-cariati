@@ -13,6 +13,13 @@ export interface GrupoTarefas {
   diasNaEtapa: number | null;
 }
 
+/** Uma atividade em andamento por projeto: a primeira do fluxo, que é a que está em aberto agora. */
+export function unicaPorProjeto(grupos: GrupoTarefas[]): GrupoTarefas[] {
+  const vistos = new Set<string>();
+  return grupos.filter((g) => g.status === 'em_andamento').sort((a, b) => a.etapa.ordem - b.etapa.ordem)
+    .filter((g) => { if (vistos.has(g.projeto.id)) return false; vistos.add(g.projeto.id); return true; });
+}
+
 /** Fila de trabalho de um profissional: tarefas atribuídas a ele e, se for do Administrativo ou Comercial, a fila do setor. */
 export async function carregarTarefas(alvo: Profile | 'todas'): Promise<GrupoTarefas[]> {
   let tarefas: ProjetoTarefa[];

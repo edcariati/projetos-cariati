@@ -5,7 +5,9 @@ import type { EtapaModelo, Projeto, Protocolo } from '../lib/types';
 import { FASES, diasAte, fmtData, statusProtocolo } from '../lib/labels';
 import { MAX_DIAS_PAUSA, diasDePausa } from '../lib/flow';
 import { usePerfil, verTudo } from '../lib/perfil';
-import { GrupoTarefas, carregarTarefas } from '../lib/tarefas';
+import { GrupoTarefas, carregarTarefas, unicaPorProjeto } from '../lib/tarefas';
+import TarefasAvulsas from '../components/TarefasAvulsas';
+import type { Profile } from '../lib/types';
 import { Carregando, Contador, Orbe, Vazio } from '../ui/Holo';
 import AtualizacaoSemanal from '../components/AtualizacaoSemanal';
 
@@ -15,8 +17,9 @@ export default function Painel() {
   const [modelos, setModelos] = useState<EtapaModelo[]>([]);
   const [protocolos, setProtocolos] = useState<Protocolo[]>([]);
   const [minhas, setMinhas] = useState<GrupoTarefas[]>([]);
-  const [recentes, setRecentes] = useState<{ id: string; texto: string | null; tipo: string; created_at: string; projeto_id: string; projetos?: { nome: string } | null; profiles?: { nome: string } | null }[] | null>(null);
+  const [recentes, setRecentes] = useState<{ id: string; texto: string | null; tipo: string; created_at: string; projeto_id: string; etapa_codigo?: string | null; projetos?: { nome: string } | null; profiles?: { nome: string } | null }[] | null>(null);
   const [carregado, setCarregado] = useState(false);
+  const [pessoas, setPessoas] = useState<Profile[]>([]);
 
   useEffect(() => { carregarTarefas(eu).then(setMinhas).catch(() => setMinhas([])); }, [eu]);
 
@@ -24,8 +27,9 @@ export default function Painel() {
     supabase.from('projetos').select('*, clientes(nome,codigo), profiles(nome), projeto_etapas(etapa_codigo,status)')
       .in('status', ['ativo', 'pausado']).order('created_at', { ascending: false })
       .then(({ data }) => { setProjetos((data as Projeto[]) ?? []); setCarregado(true); });
-    supabase.from('historico').select('id,texto,tipo,created_at,projeto_id,projetos(nome),profiles(nome)').order('created_at', { ascending: false }).limit(6)
+    supabase.from('historico').select('id,texto,tipo,created_at,projeto_id,etapa_codigo,projetos(nome),profiles(nome)').order('created_at', { ascending: false }).limit(6)
       .then(({ data }) => setRecentes((data as unknown as NonNullable<typeof recentes>) ?? []));
+    supabase.from('profiles').select('*').neq('perfil', 'cliente').eq('ativo', true).order('nome').then(({ data }) => setPessoas((data as Profile[]) ?? []));
     supabase.from('etapa_modelos').select('*').order('ordem').then(({ data }) => setModelos((data as EtapaModelo[]) ?? []));
     supabase.from('protocolos').select('*, projetos(nome, clientes(nome))')
       .not('status', 'in', '(entregue_ao_cliente)').order('prazo', { ascending: true, nullsFirst: false })
@@ -47,6 +51,13 @@ export default function Painel() {
       etapas: meus.filter((p) => p.status === 'ativo').map((p) => `${p.nome}: ${etapaAtual(p)?.codigo ?? '—'} ${etapaAtual(p)?.rotulo ?? ''}`.trim()),
     };
   }).sort((a, b) => b.ativos - a.ativos);
+  /** Diz qual etapa foi concluída, iniciada, reaberta… (antes: só “Etapa concluída”). */
+  const textoEvento = (r: { texto: string | null; tipo: string; etapa_codigo?: string | null }) => {
+    const t = r.texto ?? r.tipo; const m = modelos.find((x) => x.codigo === r.etapa_codigo);
+    if (!m) return t;
+    const nome = `Etapa ${m.codigo} · ${m.titulo}`;
+    return /^Etapa (concluída|iniciada)$/i.test(t) ? `${nome} ${t.slice(6).toLowerCase()}` : `${nome} — ${t.charAt(0).toLowerCase()}${t.slice(1)}`;
+  };
   const atencao = protocolos.filter((p) => p.status === 'exigencia' || (diasAte(p.prazo) ?? 99) <= 3);
   const pausaCritica = pausados.filter((p) => diasDePausa(p.pausado_em) > MAX_DIAS_PAUSA - 30);
 
@@ -70,7 +81,7 @@ export default function Painel() {
       </div>
 
       {(() => {
-        const agora = minhas.filter((g) => g.status === 'em_andamento');
+        const agora = unicaPorProjeto(minhas);   // uma atividade por projeto: a que está em aberto
         const itens = agora.reduce((s, g) => s + g.pendentes, 0);
         return (
           <section className="card">
@@ -88,6 +99,7 @@ export default function Painel() {
           </section>
         );
       })()}
+      {eu.perfil !== 'cliente' && <TarefasAvulsas pessoas={pessoas} />}
 
       {verTudo(eu) && porPessoa.length > 0 && (
         <section className="card">
@@ -131,30 +143,20 @@ export default function Painel() {
           <ul className="atividade">
             {recentes.map((r) => (
               <li key={r.id}><span className="ponto-ev" aria-hidden="true" />
-                <div><Link to={`/projetos/${r.projeto_id}`}><b>{r.projetos?.nome ?? 'Projeto'}</b></Link> · {r.texto ?? r.tipo}
+                <div><Link to={`/projetos/${r.projeto_id}`}><b>{r.projetos?.nome ?? 'Projeto'}</b></Link> · {textoEvento(r)}
                   <time dateTime={r.created_at}>{r.profiles?.nome ? `${r.profiles.nome} · ` : ''}{new Date(r.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div></li>
             ))}
           </ul>
         )}
       </section>
 
-      <div className="fases">
-        {porFase.map(({ fase, itens }) => (
-          <section className="card" key={fase}>
-            <h2>{fase}. {FASES[fase]} <span className="badge">{itens.length}</span></h2>
-            {itens.length === 0 && <p className="mudo">Nenhum projeto nesta fase.</p>}
-            <ul className="lista">
-              {itens.map((p) => (
-                <li key={p.id}><Link to={`/projetos/${p.id}`}>
-                  <b>{p.nome}</b>
-                  <span className="mudo"> · {p.clientes?.nome}</span>
-                  <span className="etapa">{etapaAtual(p)?.codigo} · {etapaAtual(p)?.rotulo}</span>
-                </Link></li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <section className="card" aria-label="Projetos por fase">
+        <h2>Projetos por fase</h2>
+        <p className="mudo pequeno" style={{ margin: '0 0 8px' }}>O quadro com os projetos de cada fase fica em <Link to="/projetos">Projetos</Link>.</p>
+        <div className="etiquetas">
+          {porFase.map(({ fase, itens }) => <Link className="etiqueta" key={fase} to="/projetos" title={`Projetos na fase ${FASES[fase]}`}>{fase === 6 ? '' : `${fase}. `}{FASES[fase]} · {itens.length}</Link>)}
+        </div>
+      </section>
     </>
   );
 }

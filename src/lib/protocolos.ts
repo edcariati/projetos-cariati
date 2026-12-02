@@ -337,8 +337,7 @@ export const TAREFAS: TarefaModelo[] = [
   "itens": [
    "Elaboração inicial (REVIN)",
    "Revisão 01",
-   "Revisão 02",
-   "Aceite do cliente (registrar data e versão)"
+   "Revisão 02"
   ]
  },
  {
@@ -351,8 +350,7 @@ export const TAREFAS: TarefaModelo[] = [
   "itens": [
    "Elaboração inicial (REVIN)",
    "Revisão 01",
-   "Revisão 02",
-   "Aceite do cliente (registrar data e versão)"
+   "Revisão 02"
   ]
  },
  {
@@ -365,8 +363,7 @@ export const TAREFAS: TarefaModelo[] = [
   "itens": [
    "Elaboração inicial (REVIN)",
    "Revisão 01",
-   "Revisão 02",
-   "Aceite do cliente (registrar data e versão)"
+   "Revisão 02"
   ]
  },
  {
@@ -417,7 +414,7 @@ export const TAREFAS: TarefaModelo[] = [
    "Redigir a ata da reunião",
    "Enviar a ata para assinatura",
    "Enviar o estudo para aceite",
-   "Aceite dado pelo cliente (registrar data e versão)"
+   "Planta baixa aprovada"
   ]
  },
  {
@@ -432,7 +429,7 @@ export const TAREFAS: TarefaModelo[] = [
    "Redigir a ata da reunião",
    "Enviar a ata para assinatura",
    "Enviar o estudo para aceite",
-   "Aceite dado pelo cliente (registrar data e versão)"
+   "Planta baixa aprovada"
   ]
  },
  {
@@ -447,7 +444,7 @@ export const TAREFAS: TarefaModelo[] = [
    "Redigir a ata da reunião",
    "Enviar a ata para assinatura",
    "Enviar o estudo para aceite",
-   "Aceite dado pelo cliente (registrar data e versão)"
+   "Estudo preliminar aprovado"
   ]
  },
  {
@@ -460,8 +457,7 @@ export const TAREFAS: TarefaModelo[] = [
   "itens": [
    "Elaboração inicial (REVIN)",
    "Revisão 01",
-   "Revisão 02",
-   "Aceite do cliente (registrar data e versão)"
+   "Revisão 02"
   ]
  },
  {
@@ -474,8 +470,7 @@ export const TAREFAS: TarefaModelo[] = [
   "itens": [
    "Elaboração inicial (REVIN)",
    "Revisão 01",
-   "Revisão 02",
-   "Aceite do cliente (registrar data e versão)"
+   "Revisão 02"
   ]
  },
  {
@@ -510,7 +505,7 @@ export const TAREFAS: TarefaModelo[] = [
    "Redigir a ata da reunião",
    "Enviar a ata para assinatura",
    "Enviar o estudo para aceite",
-   "Aceite dado pelo cliente (registrar data e versão)"
+   "Fachada aprovada"
   ]
  },
  {
@@ -525,7 +520,7 @@ export const TAREFAS: TarefaModelo[] = [
    "Redigir a ata da reunião",
    "Enviar a ata para assinatura",
    "Enviar o estudo para aceite",
-   "Aceite dado pelo cliente (registrar data e versão)"
+   "Estudo 3D aprovado"
   ]
  },
  {

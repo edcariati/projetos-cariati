@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { Cliente, Profile } from '../lib/types';
-import { TIPOS_APROVACAO, TIPOS_COMPLEMENTARES, TIPOS_PROJETO, TIPO_ESTUDO, TIPO_ESTUDO_DESC } from '../lib/labels';
+import { TIPOS_APROVACAO, TIPOS_COMPLEMENTARES, TIPOS_INTERIORES, TIPOS_PROJETO, TIPO_ESTUDO, TIPO_ESTUDO_DESC } from '../lib/labels';
 import type { TipoEstudo } from '../lib/types';
 import { usePerfil } from '../lib/perfil';
 import { ehPerfilA, flagsDe, juntarAprovacoes, lerAprovacoes, perfilPorId, useCatalogo } from '../lib/servicos';
@@ -33,6 +33,7 @@ export default function NovoProjeto() {
   const [tipoEstudo, setTipoEstudo] = useState<TipoEstudo>('padrao');
   const [legal, setLegal] = useState(false);
   const [interiores, setInteriores] = useState(false);
+  const [interTipos, setInterTipos] = useState<string[]>(['Estudo e detalhamento']);
   const [complTipos, setComplTipos] = useState<string[]>([]);
   const [outroCompl, setOutroCompl] = useState('');
   const [condominio, setCondominio] = useState(false);
@@ -160,9 +161,9 @@ export default function NovoProjeto() {
         servicos_observacao: clienteId ? clienteSel?.servicos_observacao ?? null : null,
         entregas: clienteId ? clienteSel?.entregas ?? null : null, tipo_projeto: tipo.id === 'outros' ? `outros:${etiqueta}` : tipo.id,
       };
-      const extra = { complementares_tipos: complementares, tem_condominio: condominio, tem_evf: evf, tem_caixa: caixa };
+      const extra = { complementares_tipos: complementares, interiores_tipos: interiores ? interTipos : null, tem_condominio: condominio, tem_evf: evf, tem_caixa: caixa };
       let r = await supabase.from('projetos').insert({ ...corpoProjeto, ...extra }).select('id').single();
-      if (r.error && /complementares_tipos|tem_condominio|tem_evf|tem_caixa/i.test(r.error.message)) r = await supabase.from('projetos').insert(corpoProjeto).select('id').single();   // banco sem a migração 0023
+      if (r.error && /complementares_tipos|interiores_tipos|tem_condominio|tem_evf|tem_caixa/i.test(r.error.message)) r = await supabase.from('projetos').insert(corpoProjeto).select('id').single();   // banco sem a migração 0023
       if (r.error && /perfil|servico|entregas|tipo_projeto|schema cache|column/i.test(r.error.message)) {   // banco sem as migrações 0018/0020: cria sem os campos novos
         const { perfil, servicos: sv, servicos_observacao, entregas, tipo_projeto, ...basico } = corpoProjeto; void perfil; void sv; void servicos_observacao; void entregas; void tipo_projeto;
         r = await supabase.from('projetos').insert(basico).select('id').single();
@@ -261,7 +262,12 @@ export default function NovoProjeto() {
         <fieldset>
           <legend>Escopo contratado (além do arquitetônico)</legend>
           <p className="pequeno mudo" style={{ margin: 0 }}>Na ordem em que acontece depois do estudo. O tipo do projeto marca o que costuma valer; você pode ajustar.</p>
-          <label className="check"><input type="checkbox" checked={interiores} onChange={(e) => { mexeu('interiores'); setInteriores(e.target.checked); }} />Interiores — estudo e detalhamento</label>
+          <label className="check"><input type="checkbox" checked={interiores} onChange={(e) => { mexeu('interiores'); setInteriores(e.target.checked); }} />Interiores</label>
+          {interiores && (
+            <div role="group" aria-label="Tipos de Interiores" style={{ marginLeft: 26 }}>
+              {TIPOS_INTERIORES.map((t) => <label key={t} className="check"><input type="checkbox" checked={interTipos.includes(t)} onChange={() => setInterTipos((c) => (c.includes(t) ? c.filter((x) => x !== t) : [...c, t]))} />{t}</label>)}
+            </div>
+          )}
           <div role="group" aria-label="Projetos complementares">
             <span className="pequeno mudo">Projetos complementares (marque os que o escritório fornece)</span>
             {TIPOS_COMPLEMENTARES.map((t) => <label key={t} className="check"><input type="checkbox" checked={complTipos.includes(t)} onChange={() => setComplTipos((c) => (c.includes(t) ? c.filter((x) => x !== t) : [...c, t]))} />{t}</label>)}

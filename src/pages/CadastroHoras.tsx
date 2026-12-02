@@ -54,6 +54,19 @@ export default function AbaHoras() {
     avisar('Horas de fábrica restauradas.'); carregar();
   }
 
+  /** Automação: ajusta cada etapa que já tem horas lançadas para a média realizada por projeto. */
+  async function usarMedia() {
+    const alvo = (etapas ?? []).filter((e) => e.fase !== 5 && real[e.codigo]);
+    if (!alvo.length) { avisar('Ainda não há horas lançadas em nenhuma etapa para calcular a média.', { tipo: 'erro' }); return; }
+    if (!(await confirmar(`Ajustar ${alvo.length} etapa(s) para a média realizada por projeto? As demais ficam como estão.`))) return;
+    for (const e of alvo) {
+      const h = real[e.codigo].horas / real[e.codigo].projetos;
+      const novo = h >= 1 ? Math.round(h * 2) / 2 : Math.max(0.1, Math.round(h * 10) / 10);
+      await supabase.from('etapa_modelos').update({ horas_padrao: novo }).eq('codigo', e.codigo);
+    }
+    avisar(`${alvo.length} etapa(s) ajustadas para a média realizada.`); carregar();
+  }
+
   if (erro) return <p className="erro">{erro}</p>;
   if (!etapas) return <Carregando n={4} texto="Carregando etapas…" />;
   const total = etapas.filter((x) => x.fase !== 5).reduce((s, x) => s + Number(x.horas_padrao), 0);
@@ -69,7 +82,7 @@ export default function AbaHoras() {
           <h2 style={{ margin: 0 }}>Horas estimadas por etapa</h2>
           <p className="mudo pequeno" style={{ margin: '4px 0 0' }}>Quanto tempo cada etapa costuma levar. A estimativa de cada projeto é a soma das etapas que ele tem (você ainda pode definir uma estimativa só para um projeto, dentro dele).</p>
         </div>
-        <button onClick={restaurar}>Voltar às horas de fábrica</button>
+        <div className="acoes"><button className="primario" onClick={usarMedia} title="Pega as horas realmente lançadas e usa a média por projeto como estimativa">Usar a média realizada</button><button onClick={restaurar}>Voltar às horas de fábrica</button></div>
       </div>
       <p className="pequeno"><b>{fmt(total)} h</b> <span className="mudo">estimadas no fluxo completo, com todas as etapas</span></p>
       <p className="pequeno"><b>Resultado final:</b> nas etapas que já têm horas lançadas, o estimado soma <b>{fmt(totalEstimadoComDados)} h</b> e o realizado médio por projeto soma <b>{fmt(totalReal)} h</b>

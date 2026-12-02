@@ -55,7 +55,7 @@ const CATEGORIAS_PADRAO: CategoriaPadrao[] = [
     'Organização dos Itens Propostos junto ao Projeto', 'Reunião de Apresentação do EVF'] },
   { id: 'interiores', nome: 'Decoração de Interiores', etapas: ['17', '18'], itens: [
     'Consultoria Interiores', 'Pisos e Revestimentos', 'Marmoraria', 'Louças e Metais', 'Pinturas e Texturas', 'Esquadrias e Aberturas', 'Marcenarias', 'Mobiliários Soltos',
-    'Luminotécnico', 'Forros e Gessos', 'Eletros', 'Pontos Técnicos dos Eletros'] },
+    'Luminotécnico', 'Forros e Gessos', 'Eletros', 'Pontos Técnicos dos Eletros', 'Interiores esquemático com IA', 'Interiores esquemático com render profissional'] },
   { id: 'prefeitura', nome: 'Serviços de Prefeitura', etapas: ['16'], itens: [
     'Unificação / Desmembramento', 'Averbação de Construção', 'Desdobro de Lote', 'Regularização de Obras', 'Regularização na Receita Federal (CNO)', 'Habite-se'] },
   { id: 'obras', nome: 'Gestão de Obras', itens: [
