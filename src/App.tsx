@@ -21,7 +21,11 @@ export default function App() {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    // ao voltar para a aba, confere e renova a sessão em segundo plano: quem estava em outra aba não precisa entrar de novo
+    const voltou = () => { if (document.visibilityState === 'visible') supabase.auth.getSession().then(({ data: d }) => { if (d.session) setSession(d.session); }); };
+    document.addEventListener('visibilitychange', voltou);
+    window.addEventListener('focus', voltou);
+    return () => { data.subscription.unsubscribe(); document.removeEventListener('visibilitychange', voltou); window.removeEventListener('focus', voltou); };
   }, []);
 
   // Na demonstração, trocar de perfil reinicia a área exibida
@@ -57,7 +61,7 @@ export default function App() {
       <><Atmosfera /><div className="centro"><div className="card">
         <h2>Acesso ainda não liberado</h2>
         <p>Seu login existe, mas o escritório ainda não definiu o que você pode ver. Fale com o administrador.</p>
-        <button onClick={() => supabase.auth.signOut()}>Sair</button>
+        <button onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sair</button>
       </div></div></>
     );
   }

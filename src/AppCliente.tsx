@@ -13,7 +13,7 @@ import { useTema } from './ui/tema';
 /** Área do cliente: acompanha o próprio projeto, sem nada interno do escritório. */
 export default function AppCliente() {
   const eu = usePerfil();
-  useSairPorInatividade(30);
+  useSairPorInatividade(480);
   const [tema, alternarTema] = useTema();
   return (
     <div className="shell cliente">
@@ -26,7 +26,7 @@ export default function AppCliente() {
         <div className="usuario">
           <button className="icone-btn" onClick={alternarTema} aria-label={tema === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}><Icone n={tema === 'dark' ? 'sol' : 'lua'} /></button>
           <NavLink className="quem" to="/conta" title="Minha conta"><span className="avatar-eu" aria-hidden="true">{eu.nome.trim().charAt(0).toUpperCase()}</span><span className="rot">{eu.nome}</span></NavLink>
-          <button className="link sair" onClick={() => supabase.auth.signOut()}><Icone n="sair" tam={18} /><span className="rot">Sair</span></button>
+          <button className="link sair" onClick={() => supabase.auth.signOut({ scope: 'local' })}><Icone n="sair" tam={18} /><span className="rot">Sair</span></button>
         </div>
       </header>
       <div className="conteudo">

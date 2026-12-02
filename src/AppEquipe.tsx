@@ -35,7 +35,7 @@ import BarraCronometro from './components/BarraCronometro';
 export default function AppEquipe() {
   const { pathname } = useLocation();
   const eu = usePerfil();
-  useSairPorInatividade(30);
+  useSairPorInatividade(480);
   useCronometroOcioso(15);
   const admin = eu.perfil === 'admin';
   const tudo = verTudo(eu);
@@ -107,7 +107,7 @@ export default function AppEquipe() {
         </nav>
         <div className="usuario">
           <NavLink className="quem" to="/conta" title={`${PERFIL[eu.perfil]} · minha conta`}><span className="avatar-eu" aria-hidden="true">{eu.nome.trim().charAt(0).toUpperCase()}</span><span className="rot">{eu.nome}</span></NavLink>
-          <button className="link sair" onClick={() => supabase.auth.signOut()} title="Sair"><Icone n="sair" tam={18} /><span className="rot">Sair</span></button>
+          <button className="link sair" onClick={() => supabase.auth.signOut({ scope: 'local' })} title="Sair"><Icone n="sair" tam={18} /><span className="rot">Sair</span></button>
         </div>
       </header>
 
@@ -171,7 +171,7 @@ export default function AppEquipe() {
               {itens.map((i) => <NavLink key={i.to + i.rotulo} to={i.to} end={i.end}><Icone n={i.icone} /><span>{i.rotulo}</span></NavLink>)}
               <NavLink to="/conta"><Icone n="usuario" /><span>Minha conta</span></NavLink>
               <button onClick={() => { setMais(false); setBusca(true); }}><Icone n="busca" /><span>Buscar</span></button>
-              <button onClick={() => supabase.auth.signOut()}><Icone n="sair" /><span>Sair</span></button>
+              <button onClick={() => supabase.auth.signOut({ scope: 'local' })}><Icone n="sair" /><span>Sair</span></button>
             </div>
           </div>
         </div>
