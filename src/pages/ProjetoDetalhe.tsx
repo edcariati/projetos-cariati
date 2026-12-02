@@ -120,9 +120,9 @@ export default function ProjetoDetalhe() {
   const pendConcluidas = etapas.filter((e) => e.status === 'concluida').reduce((s, e) => s + pendentes(e.etapa_codigo), 0);
   const temPausa = tarefas.some((t) => t.etapa_codigo.startsWith('P'));
   const etapaDe = (cod: string) => etapas.find((e) => e.etapa_codigo === cod);
-  /** Quem pode agir na etapa: administrador, responsável pelo projeto ou alguém do setor da etapa. */
+  /** Quem pode agir na etapa: toda a equipe que enxerga o projeto (o banco já limita aos projetos de cada pessoa). O gestor só consulta. */
   const consulta = eu.perfil === 'gestor';
-  const podeAgir = (m: EtapaModelo) => !consulta && (admin || projeto.responsavel_id === eu.id || m.setores.includes(eu.setor));
+  const podeAgir = (_m: EtapaModelo) => !consulta && eu.perfil !== 'cliente';
 
   const podeEditarProjeto = eu.perfil !== 'gestor' && (admin || projeto.responsavel_id === eu.id || eu.perfil === 'profissional');
   const salvarCampoCliente = async (campo: string, valor: string | number | boolean | null) => {
