@@ -29,6 +29,15 @@ export async function concluirEtapa(
     .filter((e) => e.status === 'pendente')
     .sort((a, b) => ordem.get(a.etapa_codigo)!.ordem - ordem.get(b.etapa_codigo)!.ordem)[0];
 
+  // o fluxo é sequencial (fluxograma): a próxima etapa só inicia quando todas as anteriores a ela estão concluídas;
+  // concluir uma etapa fora de ordem não abre etapas lá na frente
+  const anteriorAberta = proxima && etapas.some((e) => e.id !== etapa.id && e.status !== 'concluida' && e.status !== 'nao_aplicavel'
+    && (habitese ? ordem.get(e.etapa_codigo)!.fase === 6 : ordem.get(e.etapa_codigo)!.fase <= 4) && ordem.get(e.etapa_codigo)!.ordem < ordem.get(proxima.etapa_codigo)!.ordem);
+  if (proxima && anteriorAberta) {
+    await registroConcluida;
+    await log(projetoId, 'nota', 'A próxima etapa só inicia quando as etapas anteriores do fluxo estiverem concluídas', etapa.etapa_codigo);
+    return;
+  }
   if (proxima) {
     await Promise.all([
       registroConcluida,
