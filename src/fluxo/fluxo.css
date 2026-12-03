@@ -147,7 +147,7 @@
 .fluxo .pr li{counter-increment:p;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.45;color:var(--ink-2)}
 .fluxo .pr li::before{content:counter(p);width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--blue);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center}
 .fluxo .pr b{display:block;color:var(--ink);font-weight:500}
-.fluxo .rs{margin:0}
+.fluxo .rs{margin:0;display:block}
 .fluxo .rs div{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px}
 .fluxo .rs div:first-child{border-top:0}
 .fluxo .rs dt{display:flex;align-items:center;gap:8px;font-weight:500}
