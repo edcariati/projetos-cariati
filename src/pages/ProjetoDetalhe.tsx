@@ -5,7 +5,7 @@ import type { Cliente, Especialidade, EtapaModelo, Historico, Profile, Projeto, 
 import { ehParceiro, podeBancoHoras, usePerfil } from '../lib/perfil';
 import { ESPECIALIDADE, ETAPA_STATUS, FASES, numFase, PROJETO_STATUS, PROTOCOLO_TIPO, SETOR, TIPOS_EXTERNOS, TIPOS_INTERNOS, TIPO_ESTUDO, fmtData, tituloEtapa } from '../lib/labels';
 import {
-  MAX_DIAS_PAUSA, MAX_RODADAS, concluirEtapa, diasDePausa, iniciarHabitese, pausarProjeto, reabrirEtapa,
+  EM_ESPERA, MAX_DIAS_PAUSA, MAX_RODADAS, concluirEtapa, diasDePausa, iniciarHabitese, pausarProjeto, reabrirEtapa,
   registrarRodada, SEQUENCIA_APRESENTACAO, rescindirProjeto, retomarProjeto,
 } from '../lib/flow';
 import ProtocoloItem from '../components/ProtocoloItem';
@@ -188,7 +188,7 @@ export default function ProjetoDetalhe() {
                             if (itens.some((i) => tIds.includes(i.tarefa_id) && /preenchido pelo cliente/i.test(i.texto ?? '') && !i.feito)) { setErro('Sem o briefing preenchido pelo cliente a etapa não conclui, e a reunião de briefing não pode ser agendada.'); return; }
                           }
                           // a sequência do fluxo é respeitada: não conclui uma etapa antes das anteriores (ex.: a reunião antes do agendamento)
-                          const anterior = modelos.find((x) => { const ex = etapaDe(x.codigo); return !!ex && ex.status !== 'nao_aplicavel' && ex.status !== 'concluida' && !x.opcional && x.ordem < m.ordem && (m.fase === 6 ? x.fase === 6 : x.fase <= 4); });
+                          const anterior = modelos.find((x) => { const ex = etapaDe(x.codigo); return !!ex && ex.status !== 'nao_aplicavel' && ex.status !== 'concluida' && !x.opcional && !(EM_ESPERA.includes(x.codigo) && m.fase <= 3) && x.ordem < m.ordem && (m.fase === 6 ? x.fase === 6 : x.fase <= 4); });
                           if (anterior) { setErro(`Conclua antes a etapa ${anterior.codigo} · ${anterior.titulo}: o fluxo segue a ordem (primeiro o agendamento, depois a apresentação).`); return; }
                           const p = pendentes(m.codigo);
                           if (p > 0 && !(await confirmar(`Ainda há ${p} item(ns) pendente(s) no checklist desta etapa. Concluir mesmo assim?`))) return;

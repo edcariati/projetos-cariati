@@ -10,6 +10,9 @@ async function log(projeto_id: string, tipo: string, texto: string, etapa_codigo
 }
 
 /** Conclui a etapa e inicia a próxima etapa aplicável. A última etapa (24) finaliza o projeto. */
+/** Etapas que ficam aguardando órgão externo e não travam o resto do desenvolvimento. */
+export const EM_ESPERA = ['25', '26'];
+
 export async function concluirEtapa(
   projetoId: string, etapa: ProjetoEtapa, modelos: EtapaModelo[], etapas: ProjetoEtapa[],
 ) {
@@ -31,7 +34,10 @@ export async function concluirEtapa(
 
   // o fluxo é sequencial (fluxograma): a próxima etapa só inicia quando todas as anteriores a ela estão concluídas;
   // concluir uma etapa fora de ordem não abre etapas lá na frente
+  // exceção: a aprovação na Prefeitura/condomínio (25 e 26) fica “em espera” e não trava interiores e complementares; só trava a entrega (fase 4)
+  const espera = (cod: string) => EM_ESPERA.includes(cod);
   const anteriorAberta = proxima && etapas.some((e) => e.id !== etapa.id && e.status !== 'concluida' && e.status !== 'nao_aplicavel'
+    && !(espera(e.etapa_codigo) && ordem.get(proxima.etapa_codigo)!.fase <= 3)
     && (habitese ? ordem.get(e.etapa_codigo)!.fase === 6 : ordem.get(e.etapa_codigo)!.fase <= 4) && ordem.get(e.etapa_codigo)!.ordem < ordem.get(proxima.etapa_codigo)!.ordem);
   if (proxima && anteriorAberta) {
     await registroConcluida;
@@ -39,6 +45,16 @@ export async function concluirEtapa(
     return;
   }
   if (proxima) {
+    // ao terminar o projeto legal abrem juntas a aprovação (25), o condomínio (26, se houver) e a etapa seguinte do projeto
+    const juntas = etapa.etapa_codigo === '16' ? etapas.filter((e) => e.status === 'pendente' && e.id !== proxima.id && (espera(e.etapa_codigo)
+      || (ordem.get(e.etapa_codigo)!.fase <= 3 && ordem.get(e.etapa_codigo)!.ordem > ordem.get('26')!.ordem))).sort((a, b) => ordem.get(a.etapa_codigo)!.ordem - ordem.get(b.etapa_codigo)!.ordem) : [];
+    const abrir = etapa.etapa_codigo === '16' ? [proxima, ...juntas.filter((e) => espera(e.etapa_codigo)), ...juntas.filter((e) => !espera(e.etapa_codigo)).slice(0, 1)] : [];
+    if (abrir.length > 1) {
+      await Promise.all([registroConcluida, ...abrir.flatMap((e) => [
+        supabase.from('projeto_etapas').update({ status: 'em_andamento', iniciada_em: agora }).eq('id', e.id),
+        log(projetoId, 'etapa_iniciada', 'Etapa iniciada', e.etapa_codigo)])]);
+      return;
+    }
     await Promise.all([
       registroConcluida,
       supabase.from('projeto_etapas').update({ status: 'em_andamento', iniciada_em: agora }).eq('id', proxima.id),
