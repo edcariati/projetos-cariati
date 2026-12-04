@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Projeto } from '../lib/types';
-import { Entregavel, listaDoContrato, sincronizarEntregaveis } from '../lib/entregaveis';
+import { Entregavel, etapaDoEntregavel, listaDoContrato, sincronizarEntregaveis } from '../lib/entregaveis';
 import { fmtData } from '../lib/labels';
 import { nomeServico } from '../lib/servicos';
 
@@ -84,6 +84,7 @@ export default function EntregaveisContrato({ projeto, editavel, nomes, meuId, a
                 <li key={x.id} className={x.feito ? 'feito' : ''}>
                   <label className="check"><input type="checkbox" checked={x.feito} disabled={!editavel} onChange={() => alternar(x)} />
                     <span>{x.texto}{x.servico_id && <span className="mudo pequeno"> · {nomeServico(x.servico_id).categoria}</span>}</span></label>
+                  {(x.etapa_codigo ?? etapaDoEntregavel(x.texto, x.servico_id)) && <a className="tag" href={`#etapa-${x.etapa_codigo ?? etapaDoEntregavel(x.texto, x.servico_id)}`} title="Etapa do fluxo em que esta entrega é produzida (ao concluir a etapa ela é marcada sozinha)">etapa {x.etapa_codigo ?? etapaDoEntregavel(x.texto, x.servico_id)}</a>}
                   {x.feito && <span className="mudo pequeno">{x.feito_por ? nomes.get(x.feito_por) ?? '' : ''} {x.feito_em ? fmtData(x.feito_em) : ''}</span>}
                   {editando && editavel && <button className="link perigo" onClick={() => excluir(x)} aria-label={`Excluir ${x.texto}`}>✕ excluir</button>}
                 </li>

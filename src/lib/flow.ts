@@ -23,6 +23,8 @@ export async function concluirEtapa(
   ]);
   if (error) throw error;
   const registroConcluida = log(projetoId, 'etapa_concluida', 'Etapa concluída', etapa.etapa_codigo);
+  // as entregas do contrato ligadas a esta etapa ficam marcadas (sem “quem fez”: foi o fluxo); reabrir a etapa desmarca só essas
+  await supabase.from('projeto_entregaveis').update({ feito: true, feito_em: agora }).eq('projeto_id', projetoId).eq('etapa_codigo', etapa.etapa_codigo).eq('feito', false);
 
   const ordem = new Map(modelos.map((m) => [m.codigo, m]));
   const atual = ordem.get(etapa.etapa_codigo)!;
@@ -78,6 +80,7 @@ export async function concluirEtapa(
 export async function reabrirEtapa(projetoId: string, etapa: ProjetoEtapa) {
   await supabase.from('projeto_etapas')
     .update({ status: 'em_andamento', concluida_em: null }).eq('id', etapa.id);
+  await supabase.from('projeto_entregaveis').update({ feito: false, feito_em: null }).eq('projeto_id', projetoId).eq('etapa_codigo', etapa.etapa_codigo).is('feito_por', null);
   await log(projetoId, 'nota', 'Etapa reaberta — revisar as etapas seguintes', etapa.etapa_codigo);
 }
 
