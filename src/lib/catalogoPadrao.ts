@@ -53,7 +53,7 @@ const CATEGORIAS_PADRAO: CategoriaPadrao[] = [
   { id: 'evf', nome: 'EVF — Estudo de Viabilidade Financeira', itens: [
     'Consultoria EVF', 'Prévia da Planilha de Produtos e Serviços', 'Levantamento dos Orçamentos – Materiais', 'Levantamento dos Orçamentos – Mão de Obra Especializada',
     'Organização dos Itens Propostos junto ao Projeto', 'Reunião de Apresentação do EVF'] },
-  { id: 'interiores', nome: 'Decoração de Interiores', etapas: ['17', '18'], itens: [
+  { id: 'interiores', nome: 'Projeto de Interiores', etapas: ['17', '18'], itens: [
     'Consultoria Interiores', 'Pisos e Revestimentos', 'Marmoraria', 'Louças e Metais', 'Pinturas e Texturas', 'Esquadrias e Aberturas', 'Marcenarias', 'Mobiliários Soltos',
     'Luminotécnico', 'Forros e Gessos', 'Eletros', 'Pontos Técnicos dos Eletros', 'Interiores esquemático com IA', 'Interiores esquemático com render profissional'] },
   { id: 'prefeitura', nome: 'Serviços de Prefeitura', etapas: ['16'], itens: [
@@ -70,19 +70,19 @@ const CATEGORIAS_PADRAO: CategoriaPadrao[] = [
 type PerfilPadrao = Omit<Perfil, 'area_min' | 'area_max' | 'sugerir' | 'ativo'>;
 const A_BASE = ['Briefing detalhado e programa de necessidades', 'Levantamento fotográfico da área'];
 const A_CRIACAO = ['Criação Personalizada e exclusiva', 'Estudo de Layout e fluxos', 'Estudo de Volumetrias', 'Estudo de Ventilação e iluminação natural analítica'];
-const A_PROJ = ['Projeto Arquitetônico completo', 'Projeto para Aprovação na Prefeitura + Documentação'];
+const A_PROJ = ['Projeto Arquitetônico completo', 'Aprovação e acompanhamento na Prefeitura + Documentação'];
 const A3D = ['Projeto 3D – Fachada', 'Projeto 3D – Parte interna referência visual', 'Projeto em fotorrealismo Parte interna e externa'];
 const CROQUI = [
   'Ideia do cliente (Alinhamento da ideia do Croqui)', 'Formatação do projeto (Apresentação com base no croqui)',
   'Apresentação da planta do croqui apresentado (com escolha do tipo de telhado padrão)', 'Documento da prefeitura', 'Aprovação prefeitura', 'Não há alterações no projeto apresentado'];
 
 const PERFIS_PADRAO: PerfilPadrao[] = [
-  { id: 'A4', nome: 'Perfil A4', faixa: '1500 m² ou mais', estudo: 'padrao', entregas: [...A_BASE, ...A_CRIACAO, ...A_PROJ, 'Projeto 3D – Fachada', 'Projeto 3D – Parte interna referência visual', 'Projeto em fotorrealismo Parte interna e externa', 'Tour 360 do Projetos', 'Vídeo do projeto em 3D realista', 'Documentação Técnica Aprova Digital', 'Projeto para Aprovação em Condomínio (se necessário)', 'Reunião de apresentação e ajustes', 'Compatibilização com os projetos complementares'] },
-  { id: 'A3', nome: 'Perfil A3', faixa: '800 a 1500 m²', estudo: 'padrao', entregas: [...A_BASE, ...A_CRIACAO, ...A_PROJ, ...A3D, 'Documentação Técnica Aprova Digital', 'Projeto para Aprovação em Condomínio (se necessário)', 'Reunião de apresentação e ajustes', 'Compatibilização com os projetos complementares'] },
-  { id: 'A2', nome: 'Perfil A2', faixa: '500 a 800 m²', estudo: 'padrao', entregas: [...A_BASE, ...A_CRIACAO, ...A_PROJ, ...A3D, 'Documentação Técnica Aprova Digital', 'Projeto para Aprovação em Condomínio (se necessário)', 'Reunião de apresentação e ajustes', 'Compatibilização com os projetos complementares'] },
-  { id: 'A1', nome: 'Perfil A1', faixa: '250 a 500 m²', estudo: 'padrao', entregas: [...A_BASE, 'Estudo de Layout e fluxos', ...A_PROJ, ...A3D, 'Documentação Técnica Aprova Digital', 'Projeto para Aprovação em Condomínio (se necessário)', 'Reunião de apresentação e ajustes'] },
-  { id: 'B', nome: 'Perfil B', faixa: '150 a 250 m²', estudo: 'padrao', entregas: [...A_BASE, 'Estudo de Layout e fluxos', ...A_PROJ, 'Projeto 3D – Fachada (Referência Visual realista)', 'Projeto 3D – Parte interna (Referência Visual realista)', 'Documentação Técnica Aprova Digital', 'Projeto para Aprovação em Condomínio (se necessário)', 'Reunião de apresentação e ajustes'] },
-  { id: 'C', nome: 'Perfil C', faixa: '30 a 150 m²', estudo: 'padrao', entregas: [...A_BASE, 'Estudo de Layout e fluxos', ...A_PROJ, 'Projeto 3D – Fachada (Referência Visual realista)', 'Documentação Técnica AprovaDigital', 'Projeto para Aprovação em Condomínio (se necessário)', 'Reunião de apresentação e ajustes'] },
+  { id: 'A4', nome: 'Perfil A4', faixa: '1500 m² ou mais', estudo: 'padrao', entregas: [...A_BASE, ...A_CRIACAO, ...A_PROJ, 'Projeto 3D – Fachada', 'Projeto 3D – Parte interna referência visual', 'Projeto em fotorrealismo Parte interna e externa', 'Tour 360 do Projetos', 'Vídeo do projeto em 3D realista', 'Documentação Técnica Aprova Digital', 'Aprovação e acompanhamento no condomínio (se necessário)', 'Compatibilização com os projetos complementares'] },
+  { id: 'A3', nome: 'Perfil A3', faixa: '800 a 1500 m²', estudo: 'padrao', entregas: [...A_BASE, ...A_CRIACAO, ...A_PROJ, ...A3D, 'Documentação Técnica Aprova Digital', 'Aprovação e acompanhamento no condomínio (se necessário)', 'Compatibilização com os projetos complementares'] },
+  { id: 'A2', nome: 'Perfil A2', faixa: '500 a 800 m²', estudo: 'padrao', entregas: [...A_BASE, ...A_CRIACAO, ...A_PROJ, ...A3D, 'Documentação Técnica Aprova Digital', 'Aprovação e acompanhamento no condomínio (se necessário)', 'Compatibilização com os projetos complementares'] },
+  { id: 'A1', nome: 'Perfil A1', faixa: '250 a 500 m²', estudo: 'padrao', entregas: [...A_BASE, 'Estudo de Layout e fluxos', ...A_PROJ, ...A3D, 'Documentação Técnica Aprova Digital', 'Aprovação e acompanhamento no condomínio (se necessário)', ] },
+  { id: 'B', nome: 'Perfil B', faixa: '150 a 250 m²', estudo: 'padrao', entregas: [...A_BASE, 'Estudo de Layout e fluxos', ...A_PROJ, 'Projeto 3D – Fachada (Referência Visual realista)', 'Projeto 3D – Parte interna (Referência Visual realista)', 'Documentação Técnica Aprova Digital', 'Aprovação e acompanhamento no condomínio (se necessário)', ] },
+  { id: 'C', nome: 'Perfil C', faixa: '30 a 150 m²', estudo: 'padrao', entregas: [...A_BASE, 'Estudo de Layout e fluxos', ...A_PROJ, 'Projeto 3D – Fachada (Referência Visual realista)', 'Documentação Técnica AprovaDigital', 'Aprovação e acompanhamento no condomínio (se necessário)', ] },
   { id: 'D', nome: 'Perfil D (+ Projetos)', faixa: '100 a 150 m²', estudo: 'mais_projetos', entregas: CROQUI },
   { id: 'E', nome: 'Perfil E (+ Projetos)', faixa: '30 a 100 m²', estudo: 'mais_projetos', entregas: CROQUI },
 ];

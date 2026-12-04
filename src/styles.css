@@ -334,3 +334,14 @@ button.perigo:disabled{opacity:.4;cursor:not-allowed}
 .ordena{all:unset;cursor:pointer;font-weight:inherit;color:inherit}.ordena:hover,.ordena:focus-visible{color:var(--blue);text-decoration:underline}
 a.kpi{display:block;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}a.kpi:hover,a.kpi:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
 a.kpi small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
+
+.datas-etapa{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 6px}.datas-etapa b{color:var(--ink2);font-weight:600;margin-right:4px}
+.chevron{font-size:20px;line-height:1;color:var(--ink3);margin-left:6px}
+.cards-topo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.cards-topo .card{margin:0 0 10px;padding:10px 12px}
+@media(max-width:800px){.cards-topo{grid-template-columns:1fr}}
+.faixa-fluxo li:hover i{outline:2px solid var(--blue)}
+
+.checklist>summary{display:flex;align-items:center;gap:8px;cursor:pointer}.checklist>summary .chevron{margin:0}
+.ck-edicao{display:flex;justify-content:flex-end;margin:0 0 4px}
+.anexo{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:4px 0}
+.detalhe{padding-top:6px}.detalhe>*{margin-top:6px;margin-bottom:6px}

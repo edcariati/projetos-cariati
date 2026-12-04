@@ -91,7 +91,6 @@ export default function Documentos({ projetoId, etapaCodigo, clienteCodigo, pode
           <div className="anexo" key={m.id}>
             <div className="grow">
               <div>{m.nome}</div>
-              <div className="pequeno mudo">{codigo ? <code>{codigo}</code> : 'sem necessidade de salvamento'}</div>
               {feitos.map((d) => <div key={d.id} className="pequeno"><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Excluir d={d} /><Liberar d={d} /></div>)}
             </div>
             {m.padrao_arquivo && <Envio modelo={m} rotulo={feitos.length ? '+ Nova versão' : 'Anexar'} />}

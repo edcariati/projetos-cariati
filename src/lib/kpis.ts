@@ -12,7 +12,7 @@ export interface Bruto { projetos: ProjetoK[]; modelos: EtapaModelo[]; tempos: T
 /** Prazo de referência (dias corridos) de cada etapa quando a equipe ainda não tem histórico suficiente. Ajustável. */
 export const REF_PADRAO: Record<string, number> = {
   '01': 10, '02': 2, '03': 5, '04': 3, '05': 3, '06': 7, '07': 10, '08': 3, '09': 7, '10': 5, '11': 10, '12': 3, '13': 7, '14': 5,
-  '15': 30, '16': 30, '17': 20, '18': 20, '19': 25, '20': 3, '21': 3, '22': 3, '23': 3, '24': 2, H1: 15, H2: 30, H3: 5,
+  '15': 30, '16': 30, '17': 20, '18': 20, '19': 25, '20': 3, '21': 3, '22': 3, '23': 3, '24': 2, '25': 15, '26': 10, H1: 15, H2: 30, H3: 5,
 };
 export const MIN_AMOSTRAS = 3;
 

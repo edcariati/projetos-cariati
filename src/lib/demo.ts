@@ -81,7 +81,10 @@ const COLS_ETAPA = ['codigo', 'ordem', 'fase', 'titulo', 'rotulo', 'setores', 'c
 db.etapa_modelos = parseTuples(sqlEtapas).map((t) => Object.fromEntries(COLS_ETAPA.map((c, k) => [c, t[k]])));
 // ajustes feitos pela migration 0009 sobre os modelos de etapa
 Object.assign(db.etapa_modelos.find((m) => m.codigo === '01')!, { titulo: 'Levantamento de dados e contrato', entrada: 'Primeiro contato do cliente', saida: 'Contrato assinado e oportunidade promovida a projeto' });
+db.etapa_modelos.forEach((m) => { if (m.ordem >= 17 && m.fase <= 5) m.ordem += 2; });   // abre espaço para as etapas 25 e 26 (migration 0031)
 db.etapa_modelos.push(
+  { codigo: '25', ordem: 17, fase: 3, titulo: 'Aprovação legal', rotulo: 'Aprovação legal', setores: ['projetos', 'administrativo'], cliente_participa: true, entrada: 'Projeto legal pronto e assinado', saida: 'Aprovação emitida pela prefeitura', regra: 'Dar entrada no Aprova Digital, acompanhar e salvar os documentos emitidos', opcional: false, aceite_formal: false, escopo: 'legal' },
+  { codigo: '26', ordem: 18, fase: 3, titulo: 'Aprovação legal no condomínio', rotulo: 'Aprov. condomínio', setores: ['projetos', 'administrativo'], cliente_participa: true, entrada: 'Projeto legal pronto', saida: 'Aprovação do condomínio', regra: 'Só nos projetos em condomínio', opcional: true, aceite_formal: false, escopo: 'legal' },
   { codigo: 'H1', ordem: 31, fase: 6, titulo: 'Habite-se: documentos', rotulo: 'Documentos', setores: ['projetos', 'terceiros'], cliente_participa: true, entrada: 'Obra pronta ou regularização concluída', saida: 'Documentos e relatório fotográfico prontos', regra: 'Solicitado após a etapa de regularização ou depois que a obra ficar pronta', opcional: true, aceite_formal: false, escopo: 'habitese' },
   { codigo: 'H2', ordem: 32, fase: 6, titulo: 'Habite-se: entrada na Prefeitura', rotulo: 'Prefeitura', setores: ['projetos', 'administrativo', 'terceiros'], cliente_participa: false, entrada: 'Documentos prontos', saida: 'Processo deferido', regra: 'Taxas do Habite-se e do ISS seguem para o financeiro; os comprovantes são anexados no Aprova Digital', opcional: true, aceite_formal: false, escopo: 'habitese' },
   { codigo: 'H3', ordem: 33, fase: 6, titulo: 'Habite-se: entrega dos documentos aprovados', rotulo: 'Entrega', setores: ['projetos', 'administrativo'], cliente_participa: true, entrada: 'Processo deferido', saida: 'Documentos entregues com termo de retirada', regra: 'Imprimir os documentos aprovados e os emitidos pela Prefeitura e emitir o termo de retirada', opcional: true, aceite_formal: false, escopo: 'habitese' },
@@ -162,7 +165,7 @@ function expand(table: string, row: Row, sel: string): Row {
 
 function instanciarEtapas(p: Row) {
   for (const m of db.etapa_modelos) {
-    const naoAplic = m.fase === 5 || (m.escopo === 'legal' && !p.tem_legal) ||
+    const naoAplic = m.fase === 5 || (m.escopo === 'legal' && !p.tem_legal) || (m.codigo === '26' && !p.tem_condominio) ||
       (m.escopo === 'interiores' && !p.tem_interiores) || (m.escopo === 'complementares' && !p.tem_complementares) ||
       (m.escopo === 'habitese' && !p.tem_habitese) || (p.tipo_estudo === 'mais_projetos' && ['11', '12', '13', '14'].includes(m.codigo)) ||
       (p.tipo_projeto === 'regularizacao' && ['03', '04', '05'].includes(m.codigo)) || ((p.tipo_estudo === 'ampliacao' || p.tipo_projeto === 'ampliacao') && m.codigo === '04');
@@ -184,7 +187,7 @@ function instanciarEtapas(p: Row) {
 const filaEtapa = (cod: string): string | null => db.etapa_modelos.find((m) => m.codigo === cod)?.setores.find((x: string) => x !== 'terceiros') ?? null;
 function responsavelEtapa(pid: string, cod: string): string | null {
   if (filaEtapa(cod) !== 'projetos') return null;
-  const esp = cod === '15' ? 'arquitetonico' : ['16', 'H1', 'H2', 'H3'].includes(cod) ? 'legal' : ['17', '18'].includes(cod) ? 'interiores' : cod === '19' ? 'complementares' : null;
+  const esp = cod === '15' ? 'arquitetonico' : ['16', '25', '26', 'H1', 'H2', 'H3'].includes(cod) ? 'legal' : ['17', '18'].includes(cod) ? 'interiores' : cod === '19' ? 'complementares' : null;
   const membro = esp ? db.projeto_equipe.find((e) => e.projeto_id === pid && e.especialidade === esp) : null;
   return membro?.usuario_id ?? db.projetos.find((p) => p.id === pid)?.responsavel_id ?? null;
 }

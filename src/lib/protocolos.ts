@@ -333,11 +333,9 @@ export const TAREFAS: TarefaModelo[] = [
   "ordem": 2,
   "titulo": "Estudo layout",
   "descricao": null,
-  "prioridade": "Média",
+  "prioridade": "Alta",
   "itens": [
-   "Elaboração inicial (REVIN)",
-   "Revisão 01",
-   "Revisão 02"
+   "Elaboração inicial (REVIN)"
   ]
  },
  {
@@ -346,11 +344,9 @@ export const TAREFAS: TarefaModelo[] = [
   "ordem": 3,
   "titulo": "Estudo layout",
   "descricao": null,
-  "prioridade": "Média",
+  "prioridade": "Alta",
   "itens": [
-   "Elaboração inicial (REVIN)",
-   "Revisão 01",
-   "Revisão 02"
+   "Elaboração inicial (REVIN)"
   ]
  },
  {
@@ -359,11 +355,9 @@ export const TAREFAS: TarefaModelo[] = [
   "ordem": 4,
   "titulo": "Estudo preliminar: formatar croqui e fazer fachadas",
   "descricao": null,
-  "prioridade": "Média",
+  "prioridade": "Alta",
   "itens": [
-   "Elaboração inicial (REVIN)",
-   "Revisão 01",
-   "Revisão 02"
+   "Elaboração inicial (REVIN)"
   ]
  },
  {
@@ -404,48 +398,75 @@ export const TAREFAS: TarefaModelo[] = [
  },
  {
   "etapa": "09",
-  "variante": "padrao",
+  "variante": "todas",
   "ordem": 1,
-  "titulo": "Reunião de apresentação de estudo inicial",
+  "titulo": "IMPRIMIR ATA DA REUNIÃO",
   "descricao": null,
-  "prioridade": "Média",
-  "itens": [
-   "Impressão do PDF do estudo",
-   "Redigir a ata da reunião",
-   "Enviar a ata para assinatura",
-   "Enviar o estudo para aceite",
-   "Planta baixa aprovada"
-  ]
+  "prioridade": "Alta",
+  "itens": []
  },
  {
   "etapa": "09",
-  "variante": "ampliacao",
+  "variante": "todas",
   "ordem": 2,
-  "titulo": "Reunião para apresentação do estudo inicial",
+  "titulo": "PREPARAÇÃO DA SALA DE REUNIÃO",
   "descricao": null,
-  "prioridade": "Média",
-  "itens": [
-   "Impressão do PDF do estudo",
-   "Redigir a ata da reunião",
-   "Enviar a ata para assinatura",
-   "Enviar o estudo para aceite",
-   "Planta baixa aprovada"
-  ]
+  "prioridade": "Alta",
+  "itens": []
  },
  {
   "etapa": "09",
-  "variante": "mais_projetos",
+  "variante": "todas",
   "ordem": 3,
-  "titulo": "Reunião de apresentação de estudo preliminar",
+  "titulo": "REUNIÃO REALIZADA (registrar horário real de início e fim)",
   "descricao": null,
-  "prioridade": "Média",
-  "itens": [
-   "Impressão do PDF do estudo",
-   "Redigir a ata da reunião",
-   "Enviar a ata para assinatura",
-   "Enviar o estudo para aceite",
-   "Estudo preliminar aprovado"
-  ]
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "09",
+  "variante": "todas",
+  "ordem": 4,
+  "titulo": "ESTUDO APROVADO OU À REVISAR",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "09",
+  "variante": "todas",
+  "ordem": 5,
+  "titulo": "REDIGIR ATA E SOLICITAR AO ADMINISTRATIVO O ENVIO PARA ASSINATURA",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "10",
+  "variante": "todas",
+  "ordem": 1,
+  "titulo": "EMITIR DOCUMENTO DE ACEITE",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "10",
+  "variante": "todas",
+  "ordem": 2,
+  "titulo": "SOLICITAR AO ADMINISTRATIVO O ENVIO DO DOCUMENTO PARA ACEITE",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "10",
+  "variante": "todas",
+  "ordem": 3,
+  "titulo": "DOCUMENTO COM ACEITE OFICIALIZADO",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
  },
  {
   "etapa": "11",
@@ -453,11 +474,9 @@ export const TAREFAS: TarefaModelo[] = [
   "ordem": 1,
   "titulo": "Estudo fachada",
   "descricao": null,
-  "prioridade": "Média",
+  "prioridade": "Alta",
   "itens": [
-   "Elaboração inicial (REVIN)",
-   "Revisão 01",
-   "Revisão 02"
+   "Elaboração inicial (REVIN)"
   ]
  },
  {
@@ -466,11 +485,9 @@ export const TAREFAS: TarefaModelo[] = [
   "ordem": 2,
   "titulo": "Estudo 3D",
   "descricao": null,
-  "prioridade": "Média",
+  "prioridade": "Alta",
   "itens": [
-   "Elaboração inicial (REVIN)",
-   "Revisão 01",
-   "Revisão 02"
+   "Elaboração inicial (REVIN)"
   ]
  },
  {
@@ -495,49 +512,224 @@ export const TAREFAS: TarefaModelo[] = [
  },
  {
   "etapa": "13",
-  "variante": "padrao",
+  "variante": "todas",
   "ordem": 1,
-  "titulo": "Reunião de apresentação de estudo de fachada",
+  "titulo": "IMPRIMIR ATA DA REUNIÃO",
   "descricao": null,
-  "prioridade": "Média",
-  "itens": [
-   "Preparação da sala de reunião",
-   "Redigir a ata da reunião",
-   "Enviar a ata para assinatura",
-   "Enviar o estudo para aceite",
-   "Fachada aprovada"
-  ]
+  "prioridade": "Alta",
+  "itens": []
  },
  {
   "etapa": "13",
-  "variante": "ampliacao",
+  "variante": "todas",
   "ordem": 2,
-  "titulo": "Reunião de apresentação do estudo 3D",
+  "titulo": "PREPARAÇÃO DA SALA DE REUNIÃO",
   "descricao": null,
-  "prioridade": "Média",
-  "itens": [
-   "Preparação da sala de reunião",
-   "Redigir a ata da reunião",
-   "Enviar a ata para assinatura",
-   "Enviar o estudo para aceite",
-   "Estudo 3D aprovado"
-  ]
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "13",
+  "variante": "todas",
+  "ordem": 3,
+  "titulo": "REUNIÃO REALIZADA (registrar horário real de início e fim)",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "13",
+  "variante": "todas",
+  "ordem": 4,
+  "titulo": "ESTUDO APROVADO OU À REVISAR",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "13",
+  "variante": "todas",
+  "ordem": 5,
+  "titulo": "REDIGIR ATA E SOLICITAR AO ADMINISTRATIVO O ENVIO PARA ASSINATURA",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "14",
+  "variante": "todas",
+  "ordem": 1,
+  "titulo": "EMITIR DOCUMENTO DE ACEITE",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "14",
+  "variante": "todas",
+  "ordem": 2,
+  "titulo": "SOLICITAR AO ADMINISTRATIVO O ENVIO DO DOCUMENTO PARA ACEITE",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "14",
+  "variante": "todas",
+  "ordem": 3,
+  "titulo": "DOCUMENTO COM ACEITE OFICIALIZADO",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
  },
  {
   "etapa": "15",
   "variante": "todas",
   "ordem": 1,
-  "titulo": "Coleta de dados complementares e procuração",
-  "descricao": "Depois dos estudos aceitos: reúna os dados e a procuração antes de iniciar o projeto arquitetônico e o legal.",
+  "titulo": "Solicitar ao cliente os documentos que faltam",
+  "descricao": null,
   "prioridade": "Alta",
   "itens": [
-   "Documento de identidade com foto e CPF do cliente",
-   "Contrato de compra do lote",
-   "Capa do IPTU (se houver)",
-   "Comprovante de endereço",
-   "Matrícula do terreno (se houver)",
-   "Procuração assinada pelo cliente"
+   "Conferir no que foi coletado o que ainda falta (identidade e CPF, contrato do lote, IPTU, comprovante de endereço, matrícula)",
+   "Solicitar ao cliente os documentos faltantes"
   ]
+ },
+ {
+  "etapa": "15",
+  "variante": "todas",
+  "ordem": 2,
+  "titulo": "Emissão da procuração",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": [
+   "Atualizar a database",
+   "Emitir a procuração",
+   "Coletar a assinatura do cliente",
+   "Coletar a assinatura do responsável técnico"
+  ]
+ },
+ {
+  "etapa": "15",
+  "variante": "todas",
+  "ordem": 3,
+  "titulo": "Solicitação da ficha cadastral com histórico",
+  "descricao": null,
+  "prioridade": "Média",
+  "itens": [
+   "Solicitar a ficha cadastral com histórico"
+  ]
+ },
+ {
+  "etapa": "15",
+  "variante": "todas",
+  "ordem": 4,
+  "titulo": "Projeto arquitetônico",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": [
+   "Elaborar o projeto arquitetônico (registrar o tempo)",
+   "Análise interna (registrar o tempo)",
+   "Coletar a assinatura do profissional responsável"
+  ]
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 1,
+  "titulo": "Projeto legal (Lei do contorno ou planta aberta)",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 2,
+  "titulo": "Memorial descritivo",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 3,
+  "titulo": "Termo de compromisso",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 4,
+  "titulo": "Termo de veracidade",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 5,
+  "titulo": "Análise interna",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 6,
+  "titulo": "Solicitação de prosseguimento da etapa ao cliente",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 7,
+  "titulo": "Emissão da RRT",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 8,
+  "titulo": "Atualizar a database",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 9,
+  "titulo": "Atualizar os documentos emitidos",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 10,
+  "titulo": "Coleta de assinatura do profissional responsável",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "16",
+  "variante": "todas",
+  "ordem": 11,
+  "titulo": "Solicitação da matrícula atualizada",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
  },
  {
   "etapa": "18",
@@ -758,6 +950,141 @@ export const TAREFAS: TarefaModelo[] = [
    "Dar como finalizado no Vobi",
    "Remover projeto do quadro físico"
   ]
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 1,
+  "titulo": "Verificar os documentos antes da entrada",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 2,
+  "titulo": "Preencher o sistema da prefeitura (Aprova Digital)",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 3,
+  "titulo": "Atualizar a database com as informações do protocolo",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 4,
+  "titulo": "Emitir o protocolo de acompanhamento",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 5,
+  "titulo": "Enviar a guia, se houver, ao cliente",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 6,
+  "titulo": "Anexar o comprovante de pagamento",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 7,
+  "titulo": "Salvar os documentos de aprovação emitidos pela prefeitura",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "25",
+  "variante": "todas",
+  "ordem": 8,
+  "titulo": "Notificar o cliente do deferimento e solicitar ao administrativo o agendamento da entrega",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "26",
+  "variante": "todas",
+  "ordem": 1,
+  "titulo": "Contatar o condomínio",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "26",
+  "variante": "todas",
+  "ordem": 2,
+  "titulo": "Dar entrada no condomínio",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "26",
+  "variante": "todas",
+  "ordem": 3,
+  "titulo": "Emitir o protocolo",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "26",
+  "variante": "todas",
+  "ordem": 4,
+  "titulo": "Enviar a taxa ao cliente",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "26",
+  "variante": "todas",
+  "ordem": 5,
+  "titulo": "Anexar o comprovante da taxa",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "26",
+  "variante": "todas",
+  "ordem": 6,
+  "titulo": "Salvar os documentos do condomínio",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
+ },
+ {
+  "etapa": "26",
+  "variante": "todas",
+  "ordem": 7,
+  "titulo": "Notificar o cliente",
+  "descricao": null,
+  "prioridade": "Alta",
+  "itens": []
  },
  {
   "etapa": "H1",

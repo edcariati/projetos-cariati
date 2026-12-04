@@ -17,7 +17,7 @@ const tipoAceite = (t: string | null | undefined): 'envio' | 'oficializado' | 'o
 };
 
 /** Tarefas e checklist de uma etapa (protocolo do escritório). A data e quem marcou ficam registrados sozinhos. */
-export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onChange, titulo = 'Checklist da etapa', aberto, pessoas, meuId, podeAtribuir, aoMarcarItem, aoAtribuir, podeEditarLista, projetoId, cliente, aoSalvarCampo }: {
+export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onChange, titulo = '', aberto, pessoas, meuId, podeAtribuir, aoMarcarItem, aoAtribuir, podeEditarLista, projetoId, cliente, aoSalvarCampo }: {
   etapa: string; tarefas: ProjetoTarefa[]; itens: ProjetoItem[]; nomes: Map<string, string>;
   editavel: boolean; onChange: () => void; titulo?: string; aberto?: boolean;
   pessoas?: Profile[]; meuId?: string; podeAtribuir?: boolean;
@@ -177,9 +177,8 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
 
   return (
     <details className="checklist" open={aberta} onToggle={(e) => setAberta((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary><b>{titulo}</b><span className={`ck-prog ${feitos === doEtapa.length ? 'ok' : ''}`}>{feitos}/{doEtapa.length}</span></summary>
-      <div className="ck-topo"><button type="button" className="ck-fechar" onClick={() => setAberta(false)} aria-label="Fechar este checklist">✕ Fechar</button></div>
-      {podeEditarLista && projetoId && <div className="ck-edicao"><button className="link" onClick={() => setEditando(!editando)}>{editando ? 'Concluir edição da lista' : 'Editar lista (incluir ou excluir itens)'}</button></div>}
+      <summary><span className="chevron" aria-hidden="true">{aberta ? '⌃' : '⌄'}</span>{titulo ? <b>{titulo}</b> : <b className="mudo">Tarefas</b>}<span className={`ck-prog ${feitos === doEtapa.length ? 'ok' : ''}`}>{feitos}/{doEtapa.length}</span></summary>
+      {podeEditarLista && projetoId && <div className="ck-edicao"><button className="icone-btn" title={editando ? 'Concluir a edição da lista' : 'Editar a lista (incluir ou excluir itens)'} aria-label={editando ? 'Concluir a edição da lista' : 'Editar a lista (incluir ou excluir itens)'} onClick={() => setEditando(!editando)}>{editando ? '✓' : '✎'}</button></div>}
       {erro && <p className="erro pequeno">{erro}</p>}
       {aviso && <p className="aviso pequeno" role="status">{aviso}</p>}
       {minhas.map((t) => {

@@ -48,6 +48,8 @@ export default function ProjetoDetalhe() {
   const [hist, setHist] = useState<Historico[]>([]);
   const [protocolos, setProtocolos] = useState<Protocolo[]>([]);
   const [aberta, setAberta] = useState<string | null>(null);
+  const [recolhidas, setRecolhidas] = useState<Set<string>>(new Set());   // etapas em andamento que a pessoa minimizou
+  const alternarRecolhida = (c: string) => setRecolhidas((r) => { const n = new Set(r); if (n.has(c)) n.delete(c); else n.add(c); return n; });
   const [nota, setNota] = useState('');
   const [erro, setErro] = useState('');
   const [equipe, setEquipe] = useState<ProjetoEquipe[]>([]);
@@ -131,13 +133,17 @@ export default function ProjetoDetalhe() {
     if (error) throw error;
     setClienteFull((c) => ({ ...(c ?? {}), [campo]: valor }));
   };
+  const irParaEtapa = (cod: string) => {
+    if (etapaDe(cod)?.status === 'em_andamento') setRecolhidas((r) => { const n = new Set(r); n.delete(cod); return n; }); else setAberta(cod);
+    setTimeout(() => document.getElementById(`etapa-${cod}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
   const linhaEtapa = (m: EtapaModelo) => {
               const e = etapaDe(m.codigo);
               if (!e) return null;
               const ativa = e.status === 'em_andamento';
               return (
-                <li key={m.codigo} className={`et ${e.status}`}>
-                  <div className="linha" onClick={() => setAberta(aberta === m.codigo ? null : m.codigo)}>
+                <li key={m.codigo} id={`etapa-${m.codigo}`} className={`et ${e.status}`}>
+                  <div className="linha" onClick={() => (ativa ? alternarRecolhida(m.codigo) : setAberta(aberta === m.codigo ? null : m.codigo))}>
                     <span className="et-num">{m.codigo}</span>
                     <div className="grow">
                       <b>{tituloEtapa(m.codigo, m.titulo, projeto.tipo_estudo)}</b>
@@ -150,13 +156,14 @@ export default function ProjetoDetalhe() {
                       bloqueio={pausado ? 'Projeto pausado: retome o projeto para usar o cronômetro.' : !podeAgir(m) ? `Esta etapa cabe a: ${m.setores.map((x) => SETOR[x]).join(' / ')}.` : undefined} />}
                     {e.status === 'concluida' && pendentes(m.codigo) > 0 && <span className="tag pendencia" title="Etapa concluída com itens do checklist em aberto">{pendentes(m.codigo)} pendência(s)</span>}
                     <span className={`tag e-${e.status}`}>{ETAPA_STATUS[e.status]}</span>
+                    {e.status !== 'nao_aplicavel' && <span className="chevron" aria-hidden="true">{(aberta === m.codigo || (ativa && !recolhidas.has(m.codigo))) ? '⌃' : '⌄'}</span>}
                   </div>
-                  {(aberta === m.codigo || ativa) && e.status !== 'nao_aplicavel' && (
+                  {(aberta === m.codigo || (ativa && !recolhidas.has(m.codigo))) && e.status !== 'nao_aplicavel' && (
                     <div className="detalhe">
-                      <dl>
-                        {e.iniciada_em && <><dt>Início</dt><dd>{fmtData(e.iniciada_em)}</dd></>}
-                        {e.concluida_em && <><dt>Conclusão</dt><dd>{fmtData(e.concluida_em)}</dd></>}
-                      </dl>
+                      <p className="datas-etapa pequeno">
+                        {e.iniciada_em && <span><b>Início</b> {fmtData(e.iniciada_em)}</span>}
+                        {e.concluida_em && <span><b>Conclusão</b> {fmtData(e.concluida_em)}</span>}
+                      </p>
                       {descricaoEtapa(m.codigo, projeto) && <div className="etapa-desc"><b>O que fazer nesta etapa</b>{descricaoEtapa(m.codigo, projeto)}</div>}
                       {COM_RODADAS.has(m.codigo) && (
                         <div className="rodadas">
@@ -232,7 +239,7 @@ export default function ProjetoDetalhe() {
         <p className="mudo pequeno" style={{ margin: '6px 0 0' }}>{pctProjeto}% do fluxo (etapas concluídas + itens já marcados da etapa em andamento){pendConcluidas > 0 && <b className="alerta"> · {pendConcluidas} pendência(s) em etapas concluídas</b>}</p>
         {pausado && (
           <p className={dias > MAX_DIAS_PAUSA ? 'erro' : 'aviso'}>
-            Pausado desde {fmtData(projeto.pausado_em)} ({dias} dias){projeto.motivo_pausa ? ` — ${projeto.motivo_pausa}` : ''}.{' '}
+            Pausado desde {fmtData(projeto.pausado_em)} ({dias} dias){projeto.pausa_ate ? `, até ${fmtData(projeto.pausa_ate)}` : ''}{projeto.motivo_pausa ? ` — ${projeto.motivo_pausa}` : ''}.{' '}
             {dias > MAX_DIAS_PAUSA
               ? 'Passou de 180 dias: enviar o termo de rescisão por ausência de retomada.'
               : `Retomada possível até ${MAX_DIAS_PAUSA} dias (aditivo assinado).`}
@@ -242,7 +249,13 @@ export default function ProjetoDetalhe() {
           {projeto.status === 'ativo' && <>
             <button onClick={async () => {
               const tipo = await escolher('Qual o motivo da pausa?', [['P1', 'A pedido do cliente (termo de pausa)'], ['P2', 'Falta de retorno do cliente (3 tentativas de contato)']]);
-              if (tipo) run(() => pausarProjeto(projeto.id, tipo === 'P1' ? 'Pausa a pedido do cliente' : 'Pausa por falta de retorno do cliente', tipo as 'P1' | 'P2'));
+              if (!tipo) return;
+              const motivo = await pedirTexto('Qual o motivo da pausa? (fica registrado no histórico; anexe o termo de pausa assinado na etapa de pausa que abre em seguida)');
+              const ate = await pedirTexto('Pausado até quando? Escreva a data no formato AAAA-MM-DD, ou deixe em branco se o documento não tiver data.');
+              run(async () => {
+                await pausarProjeto(projeto.id, `${tipo === 'P1' ? 'Pausa a pedido do cliente' : 'Pausa por falta de retorno do cliente'}${motivo ? ` — ${motivo}` : ''}`, tipo as 'P1' | 'P2');
+                if (ate && /^\d{4}-\d{2}-\d{2}$/.test(ate.trim())) await supabase.from('projetos').update({ pausa_ate: ate.trim() }).eq('id', projeto.id);
+              });
             }}>Pausar projeto</button>
           </>}
           {podeEditarProjeto && (projeto.status === 'ativo' || pausado) && (
@@ -261,12 +274,19 @@ export default function ProjetoDetalhe() {
         </div>
       </section>
 
+      {eu.perfil !== 'cliente' && (
+        <div className="cards-topo">
+          {!consulta && <TarefasAvulsas projetoId={projeto.id} titulo="Tarefas avulsas" pessoas={pessoas} />}
+          <MensagensCliente projetoId={projeto.id} />
+        </div>
+      )}
+
       {faixa.length > 0 && (
         <section className="card" aria-label="Fluxo deste projeto">
           <h2>Fluxo deste projeto <span className="badge">{faixa.length} etapas</span></h2>
           <ol className="faixa-fluxo">
             {faixa.map(({ e, m }) => (
-              <li key={e.etapa_codigo} className={e.status} title={m!.titulo}>
+              <li key={e.etapa_codigo} className={e.status} title={`${m!.titulo} — clique para ir à etapa`} role="button" tabIndex={0} onClick={() => irParaEtapa(e.etapa_codigo)} onKeyDown={(ev) => { if (ev.key === 'Enter') irParaEtapa(e.etapa_codigo); }} style={{ cursor: 'pointer' }}>
                 <i>{e.status === 'concluida' ? '✓' : e.etapa_codigo}</i><span>{m!.rotulo}</span>
                 {e.etapa_codigo === '19' && parceiro19 && <em>parceiros · Cariati confere</em>}
               </li>
@@ -365,8 +385,6 @@ export default function ProjetoDetalhe() {
         )}
       </section>
 
-      {!consulta && <TarefasAvulsas projetoId={projeto.id} titulo="Tarefas avulsas deste projeto" pessoas={pessoas} />}
-      {eu.perfil !== 'cliente' && <MensagensCliente projetoId={projeto.id} />}
 
       <div className="acoes" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
         <h2>Etapas</h2>

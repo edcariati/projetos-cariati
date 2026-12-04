@@ -36,3 +36,22 @@ Feita e publicada (commit `d803850`): novo projeto, etapas 01 a 06, campos de in
 - Data do aceite preenchida ao marcar.
 - Tarefa semanal se renova ao concluir.
 - Horas por etapa: botão “Usar a média realizada”.
+
+## rev05/06 — dezembro (PDF "Anotações app projetos" + análise do setor)
+
+**Feito**
+- Login: "Manter-se conectado" + autopreenchimento; sessão temporária quando desmarcado.
+- Código do cliente: SIGLA + ano + mês + nº do cadastro no mês (ex.: CA270112); a dica "Último cadastrado" usa a mesma regra da sugestão.
+- Painel: os 4 cartões levam às listas; "Projetos por fase" virou cartões com quantidade (Habite-se aparece como fase 5).
+- Fases renomeadas: Briefing, Estudo e aprovações, Desenvolvimento, Entrega, Habite-se.
+- Projetos: filtros (etiqueta, responsável, % conclusão, fase) e ordenação crescente/decrescente nas 3 vistas; cabeçalhos da lista clicáveis.
+- Empresa no cadastro do cliente pode ser desmarcada.
+- Etapa: minimizar/maximizar com seta, datas lado a lado, só o lápis para editar a lista, sem "Checklist da etapa"/"Fechar".
+- Página do projeto: tarefas avulsas e mensagens ao cliente acima do fluxo, menores; clicar numa etapa do "Fluxo deste projeto" vai até ela.
+- Protocolos (migration 0031): apresentação (09/13), aceite formal (10/14), arquitetônico (15), legal (16); estudos só com "Elaboração inicial"; novas etapas 25 Aprovação legal e 26 Aprovação legal no condomínio (só com condomínio); levantamento/aferição na etapa 06 também quando a aprovação é regularização ou ampliação.
+- "Decoração de Interiores" → "Projeto de Interiores"; opção "Completo" em interiores; entregas: "Aprovação e acompanhamento…", sem "Reunião de apresentação e ajustes".
+- Pausa: motivo e "até quando" (coluna `pausa_ate`).
+- Documentos: sem códigos de exemplo de arquivo.
+
+**Pendente / depende de decisão**
+- Numeração/nome definitivo das fases; ordem das entregas do perfil e texto 3D (IA × render); trilhas paralelas na fase 3; editor de modelos de etapas (administração); leitura automática do documento de pausa (precisa de OCR); botão "registrar rodada de ajuste" gerando "Ajuste de layout" + "Revisão NN"; campos de informação integrados à linha da tarefa; "vincular documentos" a tarefas.
