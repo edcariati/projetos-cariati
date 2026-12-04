@@ -48,15 +48,26 @@ export function erroEmail(s: string | null | undefined): string {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s.]{2,}$/.test(e)) return 'Confira o e-mail: parece haver um erro de digitação.';
   return '';
 }
-/** Próximo código de cliente: maior código no formato CA000000 mais um (ex.: último CA270101, próximo CA270102). */
-export function proximoCodigo(codigos: (string | null | undefined)[]): { ultimo: string | null; proximo: string } {
-  let maior = -1, ultimo: string | null = null, prefixo = 'CA', largura = 6;
+/** Sigla do escritório no começo do código (pode ser trocada se o sistema for usado por outro escritório). */
+export const PREFIXO_CODIGO = 'CA';
+
+/**
+ * Próximo código de cliente: SIGLA + ano (2 dígitos) + mês (2 dígitos) + número do cadastro no mês (2 dígitos).
+ * Ex.: CA270112 é o 12º cadastro de janeiro de 2027. O ano e o mês vêm do calendário; o número conta os cadastros do mês.
+ * “último” é o maior código válido já cadastrado; códigos com mês inválido (ex.: 13) são ignorados.
+ */
+export function proximoCodigo(codigos: (string | null | undefined)[], hoje = new Date()): { ultimo: string | null; proximo: string } {
+  const ym = String(hoje.getFullYear()).slice(2) + String(hoje.getMonth() + 1).padStart(2, '0');
+  let ultimo: string | null = null, maior = -1, seqMes = 0;
+  const re = new RegExp('^' + PREFIXO_CODIGO + '(\\d{2})(\\d{2})(\\d{2,3})$');
   for (const c of codigos) {
-    const m = /^([A-Z]{2})(\d{4,8})$/.exec((c ?? '').trim().toUpperCase());
-    if (m && Number(m[2]) > maior) { maior = Number(m[2]); ultimo = m[0]; prefixo = m[1]; largura = m[2].length; }
+    const m = re.exec((c ?? '').trim().toUpperCase());
+    if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) continue;
+    const n = Number(m[1] + m[2] + m[3].padStart(3, '0'));
+    if (n > maior) { maior = n; ultimo = m[0]; }
+    if (m[1] + m[2] === ym) seqMes = Math.max(seqMes, Number(m[3]));
   }
-  if (maior < 0) { const a = String(new Date().getFullYear()).slice(2); return { ultimo: null, proximo: `CA${a}0101` }; }
-  return { ultimo, proximo: prefixo + String(maior + 1).padStart(largura, '0') };
+  return { ultimo, proximo: `${PREFIXO_CODIGO}${ym}${String(seqMes + 1).padStart(2, '0')}` };
 }
 export const formatarCep = (s: string) => { const d = digitos(s).slice(0, 8); return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d; };
 

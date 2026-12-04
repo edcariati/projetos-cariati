@@ -4,9 +4,11 @@ export const SETOR: Record<Setor, string> = {
   comercial: 'Comercial', administrativo: 'Administrativo', financeiro: 'Financeiro', projetos: 'Setor de Projetos', terceiros: 'Terceiros',
 };
 export const FASES: Record<number, string> = {
-  1: 'Abertura e briefing', 2: 'Estudos e aprovações', 3: 'Desenvolvimento',
-  4: 'Entrega e encerramento', 5: 'Pausa e retomada', 6: 'Habite-se',
+  1: 'Briefing', 2: 'Estudo e aprovações', 3: 'Desenvolvimento',
+  4: 'Entrega', 5: 'Pausa e retomada', 6: 'Habite-se',
 };
+/** Número mostrado na tela: a pausa não é uma fase do fluxo, então o Habite-se aparece como fase 5. */
+export const numFase = (f: number) => (f === 6 ? 5 : f);
 export const PROJETO_STATUS: Record<ProjetoStatus, string> = {
   ativo: 'Ativo', pausado: 'Pausado', finalizado: 'Finalizado', rescindido: 'Rescindido',
 };

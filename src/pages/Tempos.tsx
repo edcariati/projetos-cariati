@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { EtapaModelo, Tempo } from '../lib/types';
-import { FASES, fmtData, fmtDur } from '../lib/labels';
+import { FASES, fmtData, fmtDur, numFase } from '../lib/labels';
 import { segundosEntre } from '../lib/tempo';
 import { podeBancoHoras, usePerfil } from '../lib/perfil';
 import AbasHoras from '../components/AbasHoras';
@@ -94,7 +94,7 @@ export default function Tempos() {
 function FaseLinhas({ fase, linhas, maiorMedia }: { fase: number; linhas: { m: EtapaModelo; n: number; media: number | null; min: number | null; max: number | null }[]; maiorMedia: number }) {
   return (
     <>
-      <tr className="fase-th"><td colSpan={6}>{fase}. {FASES[fase]}</td></tr>
+      <tr className="fase-th"><td colSpan={6}>{numFase(fase)}. {FASES[fase]}</td></tr>
       {linhas.map((l) => (
         <tr key={l.m.codigo} className={l.n ? '' : 'sem-dado'}>
           <td><span className="cod">{l.m.codigo}</span> {l.m.rotulo}{l.m.opcional ? <span className="mudo pequeno"> · se contratado</span> : null}</td>

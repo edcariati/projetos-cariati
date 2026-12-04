@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { EtapaModelo, ProjetoStatus } from '../lib/types';
-import { FASES, PROJETO_STATUS, TIPO_ESTUDO, fmtData } from '../lib/labels';
+import { FASES, PROJETO_STATUS, TIPO_ESTUDO, fmtData, numFase } from '../lib/labels';
 import { ehParceiro, usePerfil, verTudo } from '../lib/perfil';
 import { Atraso, ProjetoK, etapasAbertas, refEtapas } from '../lib/kpis';
 import { STATUS_ICONE, STATUS_ROTULO } from '../components/graficos';
@@ -10,6 +10,9 @@ import { Carregando, Vazio } from '../ui/Holo';
 import { confirmar } from '../components/Dialogo';
 import { percentualProjeto, useItensPorEtapa } from '../lib/progresso';
 
+type Ordem = 'cadastro' | 'atualizacao' | 'conclusao' | 'nome' | 'codigo' | 'cliente' | 'etapa' | 'responsavel';
+const ORDENS: [Ordem, string][] = [['cadastro', 'Data de cadastro'], ['atualizacao', 'Última atualização'], ['conclusao', '% de conclusão'], ['nome', 'Projeto (A–Z)'], ['codigo', 'Código'], ['cliente', 'Cliente'], ['etapa', 'Etapa atual'], ['responsavel', 'Responsável']];
+const FAIXAS: [string, string, number, number][] = [['', 'Qualquer % de conclusão', 0, 100], ['0', '0% a 25%', 0, 25], ['25', '25% a 50%', 25, 50], ['50', '50% a 75%', 50, 75], ['75', '75% a 100%', 75, 101]];
 type Vista = 'cartoes' | 'quadro' | 'lista';
 const VISTAS: [Vista, string][] = [['cartoes', 'Cartões'], ['quadro', 'Quadro'], ['lista', 'Lista']];
 const iniciais = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
@@ -45,6 +48,12 @@ export default function Projetos() {
   const eu = usePerfil();
   const [params, setParams] = useSearchParams();
   const resp = params.get('resp') ?? '';
+  const faseUrl = Number(params.get('fase')) || 0;
+  const [faixa, setFaixa] = useState('');
+  const [ordem, setOrdem] = useState<Ordem>('cadastro');
+  const [asc, setAsc] = useState(false);
+  const alternar = (o: Ordem) => { if (o === ordem) setAsc(!asc); else { setOrdem(o); setAsc(o === 'nome' || o === 'codigo' || o === 'cliente'); } };
+  useEffect(() => { const st = params.get('status'); if (st) setFiltro(st as ProjetoStatus | 'todos'); }, [params]);
   const setVista = (v: Vista) => { setVistaState(v); try { localStorage.setItem('vista-projetos', v); } catch { /* sem armazenamento */ } };
 
   useEffect(() => {
@@ -72,13 +81,32 @@ export default function Projetos() {
   }, [projetos, ref]);
 
   const responsaveis = [...new Map(projetos.filter((p) => p.responsavel_id && p.profiles?.nome).map((p) => [p.responsavel_id!, p.profiles!.nome])).entries()];
-  const lista = projetos.filter((p) =>
-    (filtro === 'todos' || p.status === filtro) && (!resp || p.responsavel_id === resp) && (!etiqueta || etiquetas(p).includes(etiqueta)) && (!soAtrasados || atraso.has(p.id)) &&
-    `${p.nome} ${p.clientes?.nome ?? ''} ${p.clientes?.codigo ?? ''}`.toLowerCase().includes(busca.toLowerCase()));
-
   const etapaAtual = (p: ProjetoK) => modelos.find((m) => m.codigo === [...p.projeto_etapas].filter((e) => e.status === 'em_andamento')
     .sort((a, b) => (modelos.find((x) => x.codigo === a.etapa_codigo)?.ordem ?? 0) - (modelos.find((x) => x.codigo === b.etapa_codigo)?.ordem ?? 0))[0]?.etapa_codigo);
   const pessoasDe = (p: ProjetoK) => [...new Set([p.profiles?.nome, ...equipe.filter((e) => e.projeto_id === p.id).map((e) => e.profiles?.nome)].filter(Boolean) as string[])];
+  const faixaFase = faseUrl;
+  const pctDe = (p: ProjetoK) => percentualProjeto(p.id, p.projeto_etapas.filter((e) => e.status !== 'nao_aplicavel' && modelos.find((m) => m.codigo === e.etapa_codigo)?.fase !== 5), itensEtapa);
+  const ultimaAtualizacao = (p: ProjetoK) => Math.max(new Date(p.created_at).getTime(), ...p.projeto_etapas.flatMap((e) => [e.iniciada_em, e.concluida_em]).filter(Boolean).map((d) => new Date(d!).getTime()));
+  const faixaSel = FAIXAS.find((f) => f[0] === faixa)!;
+  const filtrada = projetos.filter((p) =>
+    (filtro === 'todos' || p.status === filtro) && (!resp || p.responsavel_id === resp) && (!etiqueta || etiquetas(p).includes(etiqueta)) && (!soAtrasados || atraso.has(p.id)) &&
+    (!faixa || (pctDe(p) >= faixaSel[2] && pctDe(p) < faixaSel[3])) &&
+    (!faixaFase || p.status !== 'ativo' || etapaAtual(p)?.fase === faixaFase) &&
+    `${p.nome} ${p.clientes?.nome ?? ''} ${p.clientes?.codigo ?? ''}`.toLowerCase().includes(busca.toLowerCase()));
+  const cmp = (a: ProjetoK, b: ProjetoK): number => {
+    const txt = (x: string | null | undefined, y: string | null | undefined) => (x ?? '').localeCompare(y ?? '', 'pt-BR', { numeric: true, sensitivity: 'base' });
+    switch (ordem) {
+      case 'nome': return txt(a.nome, b.nome);
+      case 'codigo': return txt(a.clientes?.codigo, b.clientes?.codigo);
+      case 'cliente': return txt(a.clientes?.nome, b.clientes?.nome);
+      case 'responsavel': return txt(a.profiles?.nome, b.profiles?.nome);
+      case 'etapa': return (etapaAtual(a)?.ordem ?? 999) - (etapaAtual(b)?.ordem ?? 999);
+      case 'conclusao': return pctDe(a) - pctDe(b);
+      case 'atualizacao': return ultimaAtualizacao(a) - ultimaAtualizacao(b);
+      default: return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+    }
+  };
+  const lista = [...filtrada].sort((a, b) => (asc ? 1 : -1) * cmp(a, b));
   const Situacao = ({ p }: { p: ProjetoK }) => {
     const a = atraso.get(p.id);
     if (parceiro) return <span className="mudo">{p.status === 'ativo' ? 'Em andamento' : '—'}</span>;   // arquiteto parceiro não vê prazos
@@ -87,7 +115,7 @@ export default function Projetos() {
 
   const colunas = useMemo(() => {
     const base: { chave: string; titulo: string; cor: string; itens: ProjetoK[] }[] = [1, 2, 3, 4, 6].map((f, i) => ({
-      chave: 'f' + f, titulo: `${f === 6 ? '' : f + '. '}${FASES[f]}`, cor: ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--ink3)'][i],
+      chave: 'f' + f, titulo: `${numFase(f)}. ${FASES[f]}`, cor: ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--ink3)'][i],
       itens: lista.filter((p) => p.status === 'ativo' && etapaAtual(p)?.fase === f),
     }));
     base.push({ chave: 'pausa', titulo: 'Pausados', cor: 'var(--amber)', itens: lista.filter((p) => p.status === 'pausado') });
@@ -111,12 +139,23 @@ export default function Projetos() {
           <option value="">Todas as etiquetas</option>
           {OPCOES_ETIQUETA.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
-        {verTudo(eu) && responsaveis.length > 0 && (
-          <select id="filtro-responsavel" value={resp} onChange={(e) => setParams(e.target.value ? { resp: e.target.value } : {})}>
+        <select id="filtro-faixa" value={faixa} onChange={(e) => setFaixa(e.target.value)} aria-label="Conclusão">
+          {FAIXAS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <select id="filtro-fase" value={faseUrl || ''} onChange={(e) => { const n = new URLSearchParams(params); if (e.target.value) n.set('fase', e.target.value); else n.delete('fase'); setParams(n); }} aria-label="Fase">
+          <option value="">Todas as fases</option>
+          {[1, 2, 3, 4, 6].map((f) => <option key={f} value={f}>{numFase(f)}. {FASES[f]}</option>)}
+        </select>
+        {responsaveis.length > 0 && (
+          <select id="filtro-responsavel" value={resp} onChange={(e) => { const n = new URLSearchParams(params); if (e.target.value) n.set('resp', e.target.value); else n.delete('resp'); setParams(n); }}>
             <option value="">Todos os responsáveis</option>
             {responsaveis.map(([rid, nome]) => <option key={rid} value={rid}>{nome}</option>)}
           </select>
         )}
+        <select id="ordem" value={ordem} onChange={(e) => { setOrdem(e.target.value as Ordem); setAsc(['nome', 'codigo', 'cliente', 'responsavel', 'etapa'].includes(e.target.value)); }} aria-label="Ordenar por">
+          {ORDENS.map(([k, v]) => <option key={k} value={k}>Ordenar: {v}</option>)}
+        </select>
+        <button type="button" className="btn-sm" onClick={() => setAsc(!asc)} aria-label="Inverter ordem" title="Inverter a ordem">{asc ? '↑ Crescente' : '↓ Decrescente'}</button>
         {!parceiro && <label className="check"><input type="checkbox" checked={soAtrasados} onChange={(e) => setSoAtrasados(e.target.checked)} />Só atrasados</label>}
         <div className="seg vistas" role="radiogroup" aria-label="Visualização">
           {VISTAS.map(([k, v]) => <button key={k} role="radio" aria-checked={vista === k} className={vista === k ? 'on' : ''} onClick={() => setVista(k)}>{v}</button>)}
@@ -168,7 +207,7 @@ export default function Projetos() {
 
       {vista === 'lista' && (
         <div className="viz-tab card"><table className="tab-projetos">
-          <thead><tr><th>Projeto</th><th>Cliente</th><th>Etapa atual</th><th>Etiquetas</th><th>Criado em</th><th>Situação</th><th>Responsáveis</th>{podeAcao && <th>Ações</th>}</tr></thead>
+          <thead><tr>{([['nome', 'Projeto'], ['cliente', 'Cliente'], ['etapa', 'Etapa atual']] as [Ordem, string][]).map(([k, v]) => <th key={k} aria-sort={ordem === k ? (asc ? 'ascending' : 'descending') : 'none'}><button type="button" className="ordena" onClick={() => alternar(k)}>{v}{ordem === k ? (asc ? ' ▲' : ' ▼') : ''}</button></th>)}<th>Etiquetas</th><th aria-sort={ordem === 'cadastro' ? (asc ? 'ascending' : 'descending') : 'none'}><button type="button" className="ordena" onClick={() => alternar('cadastro')}>Criado em{ordem === 'cadastro' ? (asc ? ' ▲' : ' ▼') : ''}</button></th><th><button type="button" className="ordena" onClick={() => alternar('conclusao')}>Conclusão{ordem === 'conclusao' ? (asc ? ' ▲' : ' ▼') : ''}</button></th><th>Situação</th><th><button type="button" className="ordena" onClick={() => alternar('responsavel')}>Responsáveis{ordem === 'responsavel' ? (asc ? ' ▲' : ' ▼') : ''}</button></th>{podeAcao && <th>Ações</th>}</tr></thead>
           <tbody>
             {lista.map((p) => (
               <tr key={p.id}>
@@ -177,6 +216,7 @@ export default function Projetos() {
                 <td>{p.status !== 'ativo' ? <span className={`tag ${p.status}`}>{PROJETO_STATUS[p.status]}</span> : etapaAtual(p) ? `${etapaAtual(p)!.codigo} · ${etapaAtual(p)!.rotulo}` : '—'}</td>
                 <td><span className="etiquetas">{etiquetas(p).map((e) => <span className="etiqueta" key={e}>{e}</span>)}</span></td>
                 <td>{fmtData(p.created_at)}</td>
+                <td>{pctDe(p)}%</td>
                 <td><Situacao p={p} /></td>
                 <td><Avatares nomes={pessoasDe(p)} /></td>
                 {podeAcao && <td>{(p.status === 'ativo' || p.status === 'pausado') ? <button className="btn-sm" onClick={() => mudarStatus(p, 'finalizado')} title="Finaliza e envia para o banco de projetos (dá para reativar depois)">Finalizar</button> : p.status === 'finalizado' ? <button className="btn-sm" onClick={() => mudarStatus(p, 'ativo')}>Reativar</button> : null}</td>}

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { Cliente, Especialidade, EtapaModelo, Historico, Profile, Projeto, ProjetoEquipe, ProjetoEtapa, ProjetoItem, ProjetoTarefa, Protocolo, ProtocoloTipo } from '../lib/types';
 import { ehParceiro, podeBancoHoras, usePerfil } from '../lib/perfil';
-import { ESPECIALIDADE, ETAPA_STATUS, FASES, PROJETO_STATUS, PROTOCOLO_TIPO, SETOR, TIPOS_EXTERNOS, TIPOS_INTERNOS, TIPO_ESTUDO, fmtData, tituloEtapa } from '../lib/labels';
+import { ESPECIALIDADE, ETAPA_STATUS, FASES, numFase, PROJETO_STATUS, PROTOCOLO_TIPO, SETOR, TIPOS_EXTERNOS, TIPOS_INTERNOS, TIPO_ESTUDO, fmtData, tituloEtapa } from '../lib/labels';
 import {
   MAX_DIAS_PAUSA, MAX_RODADAS, concluirEtapa, diasDePausa, iniciarHabitese, pausarProjeto, reabrirEtapa,
   registrarRodada, SEQUENCIA_APRESENTACAO, rescindirProjeto, retomarProjeto,
@@ -381,7 +381,7 @@ export default function ProjetoDetalhe() {
       </div>
       {[1, 2, 3, 4, 6].map((fase) => (fase === 6 && !projeto.tem_habitese ? (
         <section className="card" key={fase}>
-          <h3>6. {FASES[6]}</h3>
+          <h3>5. {FASES[6]}</h3>
           <p className="mudo" style={{ margin: '0 0 10px' }}>
             Serviço após a regularização ou com a obra pronta: documentos, relatório fotográfico, entrada na Prefeitura (Aprova Digital) e entrega dos documentos aprovados.
             {projeto.status === 'finalizado' ? ' O projeto volta ao quadro enquanto o Habite-se estiver em andamento.' : ''}
@@ -390,7 +390,7 @@ export default function ProjetoDetalhe() {
         </section>
       ) : (
         <section className="card" key={fase}>
-          <h3>{fase}. {FASES[fase]}</h3>
+          <h3>{numFase(fase)}. {FASES[fase]}</h3>
           {(() => {
             const daFase = modelos.filter((m) => m.fase === fase && etapaDe(m.codigo));
             const st = (m: EtapaModelo) => etapaDe(m.codigo)!.status;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { EtapaCliente } from '../../lib/types';
-import { FASES } from '../../lib/labels';
+import { FASES, numFase } from '../../lib/labels';
 
 const FASE_TEXTO: Record<number, string> = {
   1: 'Formalizamos o contrato, criamos o grupo oficial de comunicação e entendemos o que você precisa, por meio de um briefing e de uma reunião.',
@@ -21,7 +21,7 @@ export default function ClienteComoFunciona() {
       <p className="mudo">Um projeto com o escritório passa por quatro fases. Em cada uma, mostramos o que acontece e quando precisamos de você.</p>
       {[1, 2, 3, 4].map((f) => (
         <section className="card" key={f}>
-          <h2>{f}. {FASES[f]}</h2>
+          <h2>{numFase(f)}. {FASES[f]}</h2>
           <p>{FASE_TEXTO[f]}</p>
           <ul className="etapas">
             {etapas.filter((m) => m.fase === f).map((m) => (

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import type { Documento, EtapaCliente, Projeto, ProjetoEtapa, Protocolo } from '../../lib/types';
-import { ETAPA_STATUS, FASES, PROJETO_STATUS, diasAte, fmtData, statusProtocolo, PROTOCOLO_TIPO, tituloEtapa } from '../../lib/labels';
+import { ETAPA_STATUS, FASES, numFase, PROJETO_STATUS, diasAte, fmtData, statusProtocolo, PROTOCOLO_TIPO, tituloEtapa } from '../../lib/labels';
 import { Carregando, Vazio } from '../../ui/Holo';
 
 /** O que se espera do cliente em cada etapa em que ele participa. */
@@ -86,7 +86,7 @@ export default function ClienteProjeto() {
         if (!lista.length) return null;
         return (
           <section className="card" key={fase}>
-            <h3>{fase}. {FASES[fase]}</h3>
+            <h3>{numFase(fase)}. {FASES[fase]}</h3>
             <ul className="etapas">
               {lista.map((m) => {
                 const e = st(m.codigo)!;

@@ -227,7 +227,10 @@ export default function ClienteDetalhe() {
 
           {(mostrarEmpresa || !juridica) && (
             <Secao titulo="Empresa" sub={juridica ? 'Quem assina o contrato pela empresa.' : 'Preencha só se o contrato for em nome de uma empresa.'}>
-              {!juridica && !mostrarEmpresa && <label className="check campo largo"><input type="checkbox" checked={comEmpresa} onChange={(e) => setComEmpresa(e.target.checked)} />O contrato é em nome de uma empresa</label>}
+              {!juridica && <label className="check campo largo"><input type="checkbox" checked={mostrarEmpresa} disabled={!pode} onChange={(e) => {
+                if (e.target.checked) { setComEmpresa(true); return; }
+                setComEmpresa(false); ['empresa_cnpj', 'empresa_razao_social', 'empresa_responsavel', 'empresa_responsavel_cpf'].forEach((k) => set(k, ''));   // desmarcar limpa os dados da empresa
+              }} />O contrato é em nome de uma empresa</label>}
               {mostrarEmpresa && <>
                 {!juridica && <Campo rotulo="CNPJ"><input inputMode="numeric" value={v('empresa_cnpj')} onChange={(e) => set('empresa_cnpj', formatarCnpj(e.target.value))} /></Campo>}
                 <Campo rotulo="Razão social" largo={juridica}><input value={v('empresa_razao_social')} onChange={(e) => set('empresa_razao_social', e.target.value)} /></Campo>

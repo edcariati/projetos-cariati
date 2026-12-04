@@ -19,6 +19,10 @@ export default function App() {
   const [versao, setVersao] = useState(0);
 
   useEffect(() => {
+    // quem entrou sem marcar “Manter-se conectado” sai quando o navegador é fechado (a sessão só vale enquanto a aba/janela existir)
+    let temporaria = false;
+    try { temporaria = localStorage.getItem('manter-conectado') === '0' && !sessionStorage.getItem('sessao-ativa'); } catch { /* sem armazenamento */ }
+    if (temporaria) supabase.auth.signOut({ scope: 'local' });
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     // ao voltar para a aba, confere e renova a sessão em segundo plano: quem estava em outra aba não precisa entrar de novo

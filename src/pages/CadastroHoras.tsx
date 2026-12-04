@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { EtapaModelo } from '../lib/types';
-import { FASES } from '../lib/labels';
+import { FASES, numFase } from '../lib/labels';
 import { confirmar } from '../components/Dialogo';
 import { avisar } from '../ui/avisos';
 import { Carregando } from '../ui/Holo';
@@ -92,7 +92,7 @@ export default function AbaHoras() {
         const sub = lista.reduce((s, x) => s + Number(x.horas_padrao), 0);
         return (
           <div key={f} className="horas-fase">
-            <h3>{f}. {FASES[f]} <span className="mudo pequeno">· {fmt(sub)} h</span></h3>
+            <h3>{numFase(f)}. {FASES[f]} <span className="mudo pequeno">· {fmt(sub)} h</span></h3>
             <table className="tab-horas">
               <thead><tr><th>Etapa</th><th>Setor</th><th className="num">Realizado (média por projeto)</th><th className="num">Horas estimadas</th></tr></thead>
               <tbody>

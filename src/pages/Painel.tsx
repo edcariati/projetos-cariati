@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import type { EtapaModelo, Projeto, Protocolo } from '../lib/types';
-import { FASES, diasAte, fmtData, statusProtocolo } from '../lib/labels';
+import { FASES, diasAte, fmtData, numFase, statusProtocolo } from '../lib/labels';
 import { MAX_DIAS_PAUSA, diasDePausa } from '../lib/flow';
 import { usePerfil, verTudo } from '../lib/perfil';
 import { GrupoTarefas, carregarTarefas, unicaPorProjeto } from '../lib/tarefas';
@@ -66,10 +66,10 @@ export default function Painel() {
       <div className="titulo"><h1>{verTudo(eu) ? 'Painel geral' : 'Meu painel'}</h1>{eu.perfil !== 'gestor' && <Link className="primario btn" to="/projetos/novo">+ Novo projeto</Link>}</div>
       {!carregado ? <Carregando tipo="kpis" n={4} /> : (
       <div className="kpis">
-        <div className="kpi"><b><Contador valor={ativos.length} /></b><span>projetos ativos</span></div>
-        <div className="kpi"><b><Contador valor={pausados.length} /></b><span>pausados</span></div>
-        <div className="kpi"><b><Contador valor={protocolos.length} /></b><span>protocolos abertos</span></div>
-        <div className="kpi"><b className={atencao.length ? 'alerta' : ''}><Contador valor={atencao.length} /></b><span>pedem atenção{atencao.length ? ' ▲' : ''}</span></div>
+        <Link className="kpi" to="/projetos?status=ativo" title="Ver os projetos ativos"><b><Contador valor={ativos.length} /></b><span>projetos ativos</span></Link>
+        <Link className="kpi" to="/projetos?status=pausado" title="Ver os projetos pausados"><b><Contador valor={pausados.length} /></b><span>pausados</span></Link>
+        <Link className="kpi" to="/protocolos" title="Ver os protocolos abertos"><b><Contador valor={protocolos.length} /></b><span>protocolos abertos</span></Link>
+        <a className="kpi" href="#atencao" title="Ir para a lista do que pede atenção" onClick={(e) => { e.preventDefault(); document.getElementById('atencao')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}><b className={atencao.length ? 'alerta' : ''}><Contador valor={atencao.length} /></b><span>pedem atenção{atencao.length ? ' ▲' : ''}</span></a>
       </div>
       )}
 
@@ -116,7 +116,7 @@ export default function Painel() {
       )}
 
       {(atencao.length > 0 || pausaCritica.length > 0) && (
-        <section className="card">
+        <section className="card" id="atencao">
           <h2>Atenção</h2>
           <ul className="lista">
             {atencao.map((p) => (
@@ -152,9 +152,8 @@ export default function Painel() {
 
       <section className="card" aria-label="Projetos por fase">
         <h2>Projetos por fase</h2>
-        <p className="mudo pequeno" style={{ margin: '0 0 8px' }}>O quadro com os projetos de cada fase fica em <Link to="/projetos">Projetos</Link>.</p>
-        <div className="etiquetas">
-          {porFase.map(({ fase, itens }) => <Link className="etiqueta" key={fase} to="/projetos" title={`Projetos na fase ${FASES[fase]}`}>{fase === 6 ? '' : `${fase}. `}{FASES[fase]} · {itens.length}</Link>)}
+        <div className="kpis">
+          {porFase.map(({ fase, itens }) => <Link className="kpi" key={fase} to={`/projetos?status=ativo&fase=${fase}`} title={`Ver os projetos na fase ${FASES[fase]}`}><b><Contador valor={itens.length} /></b><span>{numFase(fase)}. {FASES[fase]}</span></Link>)}
         </div>
       </section>
     </>

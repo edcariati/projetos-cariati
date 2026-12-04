@@ -330,3 +330,7 @@ button.perigo:disabled{opacity:.4;cursor:not-allowed}
 .lista-itens .item-solto { padding: 8px 0; border-bottom: 1px solid var(--line, rgba(128,128,160,.2)); }
 .tab-projetos .linha-sub td { background: rgba(128, 128, 160, 0.06); }
 .nome-edicao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.ordena{all:unset;cursor:pointer;font-weight:inherit;color:inherit}.ordena:hover,.ordena:focus-visible{color:var(--blue);text-decoration:underline}
+a.kpi{display:block;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}a.kpi:hover,a.kpi:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+a.kpi small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
