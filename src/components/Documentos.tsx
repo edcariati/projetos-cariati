@@ -3,16 +3,17 @@ import { supabase } from '../lib/supabase';
 import { confirmar } from './Dialogo';
 
 interface Modelo { id: string; nome: string; padrao_arquivo: string | null }
-interface Doc { id: string; modelo_id: string | null; nome: string; codigo_arquivo: string | null; arquivo_path: string; arquivo_nome: string; created_at: string; visivel_cliente: boolean }
+interface Doc { id: string; modelo_id: string | null; nome: string; codigo_arquivo: string | null; arquivo_path: string; arquivo_nome: string; created_at: string; visivel_cliente: boolean; tarefa_id?: string | null }
 
 const limpar = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_');
 
 /** Tamanho máximo de um arquivo anexado (limite do armazenamento). */
 const MAX_MB = 50;
 
-export default function Documentos({ projetoId, etapaCodigo, clienteCodigo, podeExcluir = true }: {
-  projetoId: string; etapaCodigo: string; clienteCodigo: string | null; podeExcluir?: boolean;
+export default function Documentos({ projetoId, etapaCodigo, clienteCodigo, podeExcluir = true, tarefas = [] }: {
+  projetoId: string; etapaCodigo: string; clienteCodigo: string | null; podeExcluir?: boolean; tarefas?: { id: string; titulo: string }[];
 }) {
+  const [tarefaSel, setTarefaSel] = useState('');   // tarefa à qual o próximo arquivo avulso fica ligado
   const [modelos, setModelos] = useState<Modelo[]>([]);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -39,6 +40,7 @@ export default function Documentos({ projetoId, etapaCodigo, clienteCodigo, pode
       const ins = await supabase.from('projeto_documentos').insert({
         projeto_id: projetoId, etapa_codigo: etapaCodigo, modelo_id: modelo?.id ?? null,
         nome: modelo?.nome ?? file.name, codigo_arquivo: codigo, arquivo_path: path, arquivo_nome: file.name,
+        ...(tarefaSel ? { tarefa_id: tarefaSel } : {}),
       });
       if (ins.error) throw ins.error;
       await supabase.from('historico').insert({ projeto_id: projetoId, etapa_codigo: etapaCodigo, tipo: 'nota', texto: `Documento anexado: ${modelo?.nome ?? file.name}` });
@@ -67,6 +69,8 @@ export default function Documentos({ projetoId, etapaCodigo, clienteCodigo, pode
     if (error) setErro(error.message);
     await carregar();
   }
+  const tarefaDe = (d: Doc) => tarefas.find((t) => t.id === d.tarefa_id)?.titulo;
+  const Ligada = ({ d }: { d: Doc }) => (tarefaDe(d) ? <span className="tag" title="Tarefa à qual este arquivo está ligado">↳ {tarefaDe(d)}</span> : null);
   const Excluir = ({ d }: { d: Doc }) => (podeExcluir ? <button type="button" className="link perigo pequeno" aria-label={`Excluir o arquivo ${d.arquivo_nome}`} onClick={() => excluir(d)}>Excluir</button> : null);
   const Liberar = ({ d }: { d: Doc }) => (
     <label className="check pequeno liberar"><input type="checkbox" checked={d.visivel_cliente} onChange={(e) => liberar(d, e.target.checked)} />Liberado para o cliente <span className="mudo" title="Marcado: o cliente vê e baixa este arquivo na área dele. Desmarcado: o arquivo é só interno do escritório.">(o cliente vê na área dele)</span></label>
@@ -91,16 +95,19 @@ export default function Documentos({ projetoId, etapaCodigo, clienteCodigo, pode
           <div className="anexo" key={m.id}>
             <div className="grow">
               <div>{m.nome}</div>
-              {feitos.map((d) => <div key={d.id} className="pequeno"><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Excluir d={d} /><Liberar d={d} /></div>)}
+              {feitos.map((d) => <div key={d.id} className="pequeno"><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Ligada d={d} /><Excluir d={d} /><Liberar d={d} /></div>)}
             </div>
             {m.padrao_arquivo && <Envio modelo={m} rotulo={feitos.length ? '+ Nova versão' : 'Anexar'} />}
           </div>
         );
       })}
       {docs.filter((d) => !d.modelo_id).map((d) => (
-        <div className="anexo" key={d.id}><div><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Excluir d={d} /><Liberar d={d} /></div></div>
+        <div className="anexo" key={d.id}><div><button className="link" onClick={() => abrir(d)}>📎 {d.arquivo_nome}</button><Ligada d={d} /><Excluir d={d} /><Liberar d={d} /></div></div>
       ))}
-      <Envio modelo={null} rotulo="+ Outro arquivo" />
+      <div className="anexo">
+        {tarefas.length > 0 && <select aria-label="Ligar o arquivo a uma tarefa" value={tarefaSel} onChange={(e) => setTarefaSel(e.target.value)}><option value="">Sem tarefa</option>{tarefas.map((t) => <option key={t.id} value={t.id}>Ligar a: {t.titulo}</option>)}</select>}
+        <Envio modelo={null} rotulo="+ Outro arquivo" />
+      </div>
     </div>
   );
 }

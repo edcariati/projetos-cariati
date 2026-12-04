@@ -2599,3 +2599,6 @@ do $$ declare nt uuid; r record; begin
   for r in select id from projetos where status in ('ativo','pausado') loop perform sincronizar_tarefas_projeto(r.id); end loop;
   alter table projeto_tarefas enable trigger tarefas_proteger;
 end $$;
+
+-- Documento anexado pode ficar ligado a uma tarefa da etapa.
+alter table projeto_documentos add column if not exists tarefa_id uuid references projeto_tarefas(id) on delete set null;

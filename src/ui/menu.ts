@@ -20,6 +20,7 @@ export function itensMenu(eu: Profile): ItemMenu[] {
   l.push({ to: '/fluxo', rotulo: 'Fluxo', icone: 'fluxo', grupo: 'Gestão' });
   if (admin) {
     l.push({ to: '/equipe', rotulo: 'Equipe', icone: 'equipe', grupo: 'Administração' });
+    l.push({ to: '/modelos-etapas', rotulo: 'Modelos das etapas', icone: 'fluxo', grupo: 'Administração' });
     l.push({ to: '/cadastros', rotulo: 'Cadastros', icone: 'cadastros', grupo: 'Administração' });
   }
   return l;

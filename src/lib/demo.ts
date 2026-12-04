@@ -92,6 +92,13 @@ db.etapa_modelos.push(
 // horas padrão por etapa: mesma tabela da migration 0014
 const HORAS = new Map([...sqlHoras.matchAll(/\('([A-Z0-9]+)',([\d.]+)\)/g)].map((m) => [m[1], Number(m[2])]));
 db.etapa_modelos.forEach((m) => { m.horas_padrao = HORAS.get(m.codigo) ?? 0; });
+// modelos de tarefas (tela de administração): mesmos protocolos usados para criar as tarefas dos projetos
+db.tarefa_modelos = []; db.tarefa_item_modelos = [];
+for (const m of TAREFAS) {
+  const id = uid();
+  db.tarefa_modelos.push({ id, etapa_codigo: m.etapa, variante: m.variante, ordem: m.ordem, titulo: m.titulo, descricao: m.descricao, prioridade: m.prioridade });
+  (m.itens.length ? m.itens : [null]).forEach((texto, k) => db.tarefa_item_modelos.push({ id: uid(), tarefa_id: id, ordem: k + 1, texto }));
+}
 db.documento_modelos = parseTuples(sqlDocs).map((t) => ({ id: uid(), etapa_codigo: t[0], nome: t[1], padrao_arquivo: t[2], ordem: t[3] }));
 ([['H1', 'Termo de Habite-se', 'TDH_CAXXXXXX_REVXX'], ['H1', 'Declaração de veracidade', 'TDV_CAXXXXXX_REVXX'], ['H1', 'Procuração (pessoa física ou jurídica)', 'PRC_CAXXXXXX_REVXX'],
   ['H1', 'Declaração de CTRS', 'CTR_CAXXXXXX_REVXX'], ['H1', 'Isenção da CTRS', 'ICTR_CAXXXXXX_REVXX'], ['H1', 'Relatório fotográfico', null], ['H3', 'Termo de retirada de documento', 'TDRD_CAXXXXXX_REVXX']] as [string, string, string | null][])

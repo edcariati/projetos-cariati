@@ -57,3 +57,9 @@ Feita e publicada (commit `d803850`): novo projeto, etapas 01 a 06, campos de in
 - Numeração/nome definitivo das fases; ordem das entregas do perfil e texto 3D (IA × render); trilhas paralelas na fase 3; editor de modelos de etapas (administração); leitura automática do documento de pausa (precisa de OCR); botão "registrar rodada de ajuste" gerando "Ajuste de layout" + "Revisão NN"; campos de informação integrados à linha da tarefa; "vincular documentos" a tarefas.
 
 **Decisões de dezembro:** fases 1 Briefing · 2 Estudo · 3 Projeto e aprovações · 4 Entrega · 5 Habite-se (pausa fora da numeração); etapas 25/26 (aprovação na Prefeitura e no condomínio) ficam em espera e não travam interiores e complementares, mas travam a entrega; data do aceite = data do documento oficializado; tarefa "conferir o que foi contratado" na etapa 02. Fluxograma interno atualizado com tudo isso.
+
+## Lote seguinte (rev07)
+- Rodada de ajuste: cria as tarefas "Ajuste de layout/fachada (rodada N)" e "Revisão NN" na etapa e só fica disponível depois da "Elaboração inicial".
+- Campos de informação e horários aparecem na linha da tarefa, depois de marcada, mais compactos.
+- Documentos podem ser ligados a uma tarefa da etapa (coluna `tarefa_id`, migration 0033).
+- Administração > Modelos das etapas: edita tarefas e itens de cada etapa, variante, prioridade e cria etapas novas.

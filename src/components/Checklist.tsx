@@ -119,19 +119,19 @@ export default function Checklist({ etapa, tarefas, itens, nomes, editavel, onCh
     return (
       <div className="ck-linha" key={i.id}>
         <ItemLinha i={i} rotulo={rotulo} nomes={nomes} editavel={editavel} alternar={alternar} prio={prio} tempo={tempoDe.get(i.id)} />
-        {k && (
+        {k && (i.feito || !!valorCampo(cliente, k)) && (
           <label className="ck-info pequeno">{k.rotulo}
             {k.tipo === 'sim_nao'
               ? <select disabled={!editavel} value={valorCampo(cliente, k)} onChange={(e) => salvarInfo(i, e.target.value)}><option value="">—</option><option value="sim">Sim</option><option value="nao">Não</option></select>
               : <input disabled={!editavel} inputMode={k.tipo === 'numero' ? 'decimal' : undefined} defaultValue={valorCampo(cliente, k)} placeholder={`Informe: ${k.rotulo.toLowerCase()}`} onBlur={(e) => e.target.value !== valorCampo(cliente, k) && salvarInfo(i, e.target.value)} />}
           </label>
         )}
-        {pedeAgenda && (
+        {pedeAgenda && (i.feito || !!i.agenda_em) && (
           <label className="ck-info pequeno">Data e horário da reunião
             <input type="datetime-local" disabled={!editavel} defaultValue={paraCampoData(i.agenda_em)} onBlur={(e) => e.target.value !== paraCampoData(i.agenda_em) && agendar(i, e.target.value)} />
           </label>
         )}
-        {pedeAgenda && (
+        {pedeAgenda && (i.feito || !!i.agenda_fim) && (
           <label className="ck-info pequeno">Horário previsto para terminar
             <input type="datetime-local" disabled={!editavel} defaultValue={paraCampoData(i.agenda_fim)} min={paraCampoData(i.agenda_em) || undefined} onBlur={(e) => e.target.value !== paraCampoData(i.agenda_fim) && agendarFim(i, e.target.value)} />
           </label>

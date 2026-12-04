@@ -133,6 +133,12 @@ export default function ProjetoDetalhe() {
     if (error) throw error;
     setClienteFull((c) => ({ ...(c ?? {}), [campo]: valor }));
   };
+  /** A rodada de ajuste só abre depois que a elaboração inicial foi feita. Em etapas sem esse item, vale sempre. */
+  const elaboracaoPronta = (cod: string) => {
+    const ids = tarefas.filter((t) => t.etapa_codigo === cod).map((t) => t.id);
+    const el = itens.filter((i) => ids.includes(i.tarefa_id) && /elabora[cç][aã]o inicial/i.test(i.texto ?? ''));
+    return el.length === 0 || el.every((i) => i.feito);
+  };
   const irParaEtapa = (cod: string) => {
     if (etapaDe(cod)?.status === 'em_andamento') setRecolhidas((r) => { const n = new Set(r); n.delete(cod); return n; }); else setAberta(cod);
     setTimeout(() => document.getElementById(`etapa-${cod}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -169,7 +175,7 @@ export default function ProjetoDetalhe() {
                         <div className="rodadas">
                           Rodadas de ajuste: <b className={e.rodadas_ajuste > MAX_RODADAS ? 'alerta' : ''}>{e.rodadas_ajuste}</b> / {MAX_RODADAS}
                           {e.rodadas_ajuste >= MAX_RODADAS - 1 && ativa && <span className="aviso inline"> {e.rodadas_ajuste >= MAX_RODADAS ? 'Próximas rodadas têm custo adicional.' : 'Lembrar o cliente do limite na próxima reunião.'}</span>}
-                          {ativa && !pausado && podeAgir(m) && <button onClick={() => run(async () => {
+                          {ativa && !pausado && podeAgir(m) && <button disabled={!elaboracaoPronta(m.codigo)} title={elaboracaoPronta(m.codigo) ? undefined : 'Disponível depois de concluir a “Elaboração inicial”'} onClick={() => run(async () => {
                             const seq = SEQUENCIA_APRESENTACAO[m.codigo];
                             const destino = seq ? await escolher('Esta revisão precisa de nova apresentação ao cliente?', [['apresentar', 'Sim — nova apresentação (volta o agendamento e a reunião, em sequência)'], ['analise', 'Não — enviar o estudo ao cliente para análise']]) : null;
                             if (seq && !destino) return;
@@ -180,7 +186,7 @@ export default function ProjetoDetalhe() {
                       <Checklist etapa={m.codigo} tarefas={tarefas} itens={itens} nomes={nomes} editavel={podeAgir(m) && !pausado} onChange={carregar} aoMarcarItem={marcarItem} aoAtribuir={atribuirTarefa} aberto={ativa} pessoas={pessoas} meuId={eu.id} podeAtribuir={admin || projeto.responsavel_id === eu.id} podeEditarLista={podeAgir(m) && !pausado} projetoId={projeto.id} cliente={clienteFull} aoSalvarCampo={salvarCampoCliente} />
                       {m.codigo === '19' && <ComplementaresParceiros projeto={projeto} onChange={carregar} />}
                       <RegistrosTempo projetoId={projeto.id} etapaCodigo={m.codigo} meuId={eu.id} admin={admin} nomes={nomes} aberto={ativa} />
-                      <Documentos projetoId={projeto.id} etapaCodigo={m.codigo} clienteCodigo={projeto.clientes?.codigo ?? null} podeExcluir={!consulta} />
+                      <Documentos projetoId={projeto.id} etapaCodigo={m.codigo} clienteCodigo={projeto.clientes?.codigo ?? null} podeExcluir={!consulta} tarefas={tarefas.filter((t) => t.etapa_codigo === m.codigo).map((t) => ({ id: t.id, titulo: t.titulo }))} />
                       <div className="acoes">
                         {ativa && !pausado && podeAgir(m) && <button className="primario" onClick={async () => {
                           if (m.codigo === '03' && projeto.tipo_projeto !== 'regularizacao') {

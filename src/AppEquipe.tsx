@@ -26,6 +26,7 @@ import { useCronometroOcioso, useSairPorInatividade } from './lib/inatividade';
 import Clientes from './pages/Clientes';
 import ClienteDetalhe from './pages/ClienteDetalhe';
 const Servicos = lazy(() => import('./pages/Servicos'));
+const ModelosEtapas = lazy(() => import('./pages/ModelosEtapas'));
 const Cadastros = lazy(() => import('./pages/Cadastros'));
 const BancoHoras = lazy(() => import('./pages/BancoHoras'));
 const GestaoHoras = lazy(() => import('./pages/GestaoHoras'));
@@ -145,6 +146,7 @@ export default function AppEquipe() {
             {banco && <Route path="/horas" element={<GestaoHoras />} />}
             {banco && <Route path="/banco-de-horas" element={<BancoHoras />} />}
             {admin && <Route path="/equipe" element={<Equipe />} />}
+            {admin && <Route path="/modelos-etapas" element={<ModelosEtapas />} />}
             {admin && <Route path="/cadastros" element={<Navigate to="/cadastros/clientes" replace />} />}
             {admin && <Route path="/cadastros/clientes" element={<Cadastros aba="clientes" />} />}
             {admin && <Route path="/cadastros/parceiros" element={<Cadastros aba="parceiros" />} />}

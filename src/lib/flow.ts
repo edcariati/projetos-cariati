@@ -96,6 +96,16 @@ export async function registrarRodada(projetoId: string, etapa: ProjetoEtapa, de
   await log(projetoId, 'ajuste',
     n > MAX_RODADAS ? `Rodada de ajuste ${n} — acima do limite contratual (custo adicional)` : `Rodada de ajuste ${n} de ${MAX_RODADAS}`,
     etapa.etapa_codigo);
+  // cada rodada vira duas tarefas na própria etapa: o ajuste (com responsável e tempo) e a revisão do estudo
+  if (SEQUENCIA_APRESENTACAO[etapa.etapa_codigo]) {
+    const { data: ult } = await supabase.from('projeto_tarefas').select('ordem,responsavel_id,setor_fila').eq('projeto_id', projetoId).eq('etapa_codigo', etapa.etapa_codigo).order('ordem', { ascending: false }).limit(1);
+    const u = (ult as { ordem: number; responsavel_id: string | null; setor_fila: string | null }[] | null)?.[0];
+    const nome = etapa.etapa_codigo === '07' ? 'Ajuste de layout' : 'Ajuste de fachada';
+    for (const [k, titulo] of [[1, `${nome} (rodada ${n})`], [2, `Revisão ${String(n).padStart(2, '0')}`]] as [number, string][]) {
+      const r = await supabase.from('projeto_tarefas').insert({ projeto_id: projetoId, etapa_codigo: etapa.etapa_codigo, ordem: (u?.ordem ?? 0) + k, titulo, prioridade: 'Alta', responsavel_id: u?.responsavel_id ?? null, setor_fila: u?.setor_fila ?? null }).select('id').single();
+      if (r.data) await supabase.from('projeto_tarefa_itens').insert({ tarefa_id: r.data.id, projeto_id: projetoId, ordem: 1, texto: null });
+    }
+  }
   const seq = SEQUENCIA_APRESENTACAO[etapa.etapa_codigo];
   if (destino === 'apresentar' && seq) {
     for (const cod of seq) {

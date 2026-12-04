@@ -345,3 +345,13 @@ a.kpi small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
 .ck-edicao{display:flex;justify-content:flex-end;margin:0 0 4px}
 .anexo{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:4px 0}
 .detalhe{padding-top:6px}.detalhe>*{margin-top:6px;margin-bottom:6px}
+
+.ck-linha{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.ck-linha>:first-child{flex:1 1 260px}
+.ck-info{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink2)}
+.ck-info input,.ck-info select{width:auto;min-width:130px;max-width:220px;padding:4px 8px;font-size:13px}
+.ck-aceite{display:inline-flex;align-items:center;gap:6px;margin:0}.ck-aceite input{width:150px;padding:4px 8px;font-size:13px}
+
+.modelos-grid{display:grid;grid-template-columns:300px 1fr;gap:12px;align-items:start}@media(max-width:900px){.modelos-grid{grid-template-columns:1fr}}
+.modelos-lista{display:flex;flex-direction:column;gap:2px;max-height:75vh;overflow:auto;padding:8px}
+.modelo-etapa{text-align:left;padding:6px 8px;border-radius:8px}.modelo-etapa.on{background:rgba(255,255,255,.08)}
