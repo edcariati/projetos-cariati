@@ -10,7 +10,8 @@ const SEM_RECURSO = 'Este recurso ainda não está liberado no banco de dados do
 /** Tipos de item de aceite: o envio pede data e versão; a oficialização (cliente assinou) pede a data do aceite. */
 const tipoAceite = (t: string | null | undefined): 'envio' | 'oficializado' | 'outro' | null => {
   const x = t ?? '';
-  if (/aprovad[ao]\b|dado aceite|aceite dado|aceite assinado/i.test(x)) return 'oficializado';
+  if (/revisar/i.test(x)) return null;
+  if (/aceite oficializado|aprovad[ao]\b|dado aceite|aceite dado|aceite assinado/i.test(x)) return 'oficializado';
   if (/enviar\b.*\bpara (o )?aceite/i.test(x) && !/\bata\b/i.test(x)) return 'envio';
   return /aceite/i.test(x) ? 'outro' : null;
 };
