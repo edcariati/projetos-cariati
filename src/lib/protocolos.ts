@@ -138,6 +138,19 @@ export const TAREFAS: TarefaModelo[] = [
  {
   "etapa": "02",
   "variante": "todas",
+  "ordem": 0,
+  "titulo": "Projetos: conferir o que foi contratado",
+  "descricao": "Antes de iniciar, o profissional confere o contrato: perfil, serviços e entregas (bloco “Entregas contratadas” do projeto).",
+  "prioridade": "Alta",
+  "itens": [
+   "Conferi o perfil e os serviços contratados (estudo, aprovações, interiores, complementares, Habite-se)",
+   "Conferi as entregas do contrato e ajustei a lista do projeto, se faltava ou sobrava algo",
+   "Divergências com o contrato avisadas ao Comercial"
+  ]
+ },
+ {
+  "etapa": "02",
+  "variante": "todas",
   "ordem": 1,
   "titulo": "Comercial: envio do dossiê ao profissional responsável",
   "descricao": null,
